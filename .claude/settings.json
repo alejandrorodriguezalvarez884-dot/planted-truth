@@ -1,0 +1,14 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(python3 -m ptd *)",
+      "Bash(python -m ptd *)",
+      "Bash(python3 -m pytest *)",
+      "Edit(/work/**)",
+      "Edit(/results/**)"
+    ],
+    "deny": [
+      "Read(/work/sealed/**)"
+    ]
+  }
+}
