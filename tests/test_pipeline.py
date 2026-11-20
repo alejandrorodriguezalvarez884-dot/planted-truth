@@ -184,3 +184,185 @@ def test_contracts_fit_the_read_tool():
     for fn in glob.glob(os.path.join(DOCS, "*.txt")):
         lines = open(fn, encoding="utf-8").read().split("\n")
         assert max(len(l) for l in lines) <= 120 and len(lines) < 1900
+
+
+# --------------------------------------------------------------------- sustantivos
+
+from ptd import gaps  # noqa: E402
+
+
+def test_quantity_rewrite_keeps_the_form():
+    cases = {"thirty (30)": "forty-five (45)", "Six (6)": "Seven (7)", "TWENTY-FOUR (24)": "THIRTY (30)",
+             "twenty four (24)": "thirty (30)", "two percent (2%)": "three percent (3%)",
+             "nine thousand dollars ($9,000)": "eighteen thousand dollars ($18,000)",
+             "$50,000": "$100,000", "10%": "12%", "five": "six", "30": "45"}
+    for old, new in cases.items():
+        assert gaps.edited(old) == new
+        p = gaps.parse_value(new)
+        assert p is not None and p["value"] != gaps.parse_value(old)["value"]
+    # ni la unidad (cambiaría el plural), ni cifras que ya no cuadran, ni cosas que no son cifras
+    for bad in ("one (1)", "thirty (45)", "Section", "one-half percent (0.5%)", ""):
+        assert gaps.edited(bad) is None
+    for n in (2, 19, 20, 45, 100, 365, 999, 1500, 20000, 1000000):
+        assert gaps.words_to_number(gaps.number_to_words(n)) == n
+
+
+def test_candidates_from_proposals():
+    text = ("1.1 The Term of this Agreement shall be five (5) years from the Effective Date.\n" +
+            "Filler sentence that says nothing of note. " * 20 +
+            "\n8.1 Renewal. After the initial five (5) year Term the parties may renew.\n" +
+            "9.1 Notices shall be given within thirty (30) days of the event.\n")
+    ok = {"quote": "After the initial five (5) year Term the parties may renew",
+          "value": "five (5)", "anchor": "The Term of this Agreement shall be five (5) years", "what": "term"}
+    near = {"quote": "Notices shall be given within thirty (30) days of the event", "value": "thirty (30)",
+            "anchor": "After the initial five (5) year Term the parties may renew", "what": "x"}
+    lost = dict(ok, quote="this sentence is not in the contract at all, nowhere")
+    wrong = dict(ok, value="seven (7)")
+    cands, why = gaps.candidates("d", text, [ok, near, lost, wrong, ok])
+    assert len(cands) == 1 and sum(why.values()) == 4
+    c = cands[0]
+    assert text[c["span"][0]:c["span"][1]] == "five (5)" == c["orig"] and c["new"] == "six (6)"
+    assert text[c["anchor"][0]:c["anchor"][1]].startswith("The Term") and c["dist"] >= gaps.MIN_DIST
+
+
+def _sub_runs(tmp_path):
+    lib = str(tmp_path / "library")
+    gaps.mock_library(lib, plant.load_docs(DOCS))
+    library, stats = gaps.load_library(lib)
+    assert stats["mock"] and stats["accepted"] > 10
+    docs = plant.load_docs(DOCS)
+    for seed in range(4):
+        variants, key = plant.plant_run(DOCS, 8, ["A", "B", "clean"], seed, library=library)
+        yield docs, dict(variants), key
+
+
+def test_substantive_planting_invariants(tmp_path):
+    n_sub = n_off = 0
+    for docs, variants, key in _sub_runs(tmp_path):
+        assert key
+        by_doc = {}
+        for vid, info in key.items():
+            vtext, orig = variants[vid], docs[info["doc"]]
+            subs = [s for s in info["slots"] if s["family"] == "sub"]
+            assert subs, "con biblioteca, todo contrato elegido lleva sustantivos"
+            by_doc.setdefault(info["doc"], {})[info["kind"]] = {s["slot"]: s["planted"] for s in subs}
+            rebuilt, cursor = [], 0
+            for s in sorted(info["slots"], key=lambda s: s["span"][0]):
+                rebuilt += [vtext[cursor:s["span"][0]], s["orig"]]
+                cursor = s["span"][1]
+            assert "".join(rebuilt) + vtext[cursor:] == orig
+            for s in subs:
+                a0, a1 = s["anchor"]
+                assert " ".join(vtext[a0:a1].split()) == s["anchor_context"]
+                assert vtext[a0:a1] in orig, "el ancla no se toca"
+                assert not any(overlaps((a0, a1), tuple(o["span"])) for o in info["slots"])
+                if not s["planted"]:
+                    n_off += 1
+                    continue
+                n_sub += 1
+                assert s["tier"] == 4 and s["kind"] in ("sub_near", "sub_far")
+                assert (s["kind"] == "sub_near") == (s["dist"] < plant.SUB_NEAR)
+                old, new = gaps.parse_value(s["orig"]), gaps.parse_value(s["new"])
+                assert new is not None and new["value"] != old["value"], "coherente por sí sola"
+        for doc, kinds in by_doc.items():
+            if len(kinds["A"]) >= 3:
+                assert sum(kinds["A"].values()) == len(kinds["A"]) - 1
+                assert kinds["A"] != kinds["B"], "el control sustantivo rota entre variantes"
+            assert not any(kinds["clean"].values())
+    assert n_sub > 40 and n_off > 20
+
+
+def test_scorer_credits_the_anchor_only_with_the_planted_value(tmp_path):
+    for docs, variants, key in _sub_runs(tmp_path):
+        for vid, info in key.items():
+            vtext = variants[vid]
+            hits, _ = score.match(vtext, info["slots"], _perfect_review(vtext, info["slots"]))
+            for s in info["slots"]:
+                assert bool(hits[s["slot"]]) == s["planted"], (vid, s)
+            for s in info["slots"]:
+                if s["family"] != "sub" or not s["planted"]:
+                    continue
+                a0, a1 = s["anchor"]
+                quote = gaps._window(vtext, a0, a1)  # el ancla simulada es solo la cifra
+                by_anchor = {"quote": quote, "section": "", "severity": "high",
+                             "issue": "This conflicts with the %s stated elsewhere." % s["new"]}
+                assert score.match(vtext, [s], [by_anchor])[0][s["slot"]] == [0]
+                vague = dict(by_anchor, issue="This sentence is ambiguous.")
+                assert score.match(vtext, [s], [vague])[0][s["slot"]] == []
+        break
+
+
+def test_full_cycle_with_substantive_mocks(tmp_path):
+    work, lib = str(tmp_path / "work"), str(tmp_path / "library")
+    base = ["--work", work, "--library", lib, "--contracts", DOCS]
+    with contextlib.redirect_stdout(io.StringIO()) as out:
+        cli.main(base + ["mock", "gaps"])
+        cli.main(base + ["gaps", "status"])
+        cli.main(base + ["plant", "--preset", "mini", "--seed", "5"])
+        cli.main(base + ["mock", "reviews"])
+        cli.main(base + ["score"])
+        cli.main(base + ["pairs", "--versions", "orig,minus,plus,swap"])
+        cli.main(base + ["mock", "judges"])
+        cli.main(base + ["report", "--reveal", "2"])
+    text = out.getvalue()
+    assert "Nivel 4" in text and "Biblioteca de huecos sustantivos SIMULADA" in text
+    assert "El ancla, a" in text
+    sealed = unseal(os.path.join(work, "sealed", "pairs.bin"))
+    assert any(info["ablated_tier"] == 4 for info in sealed.values())
+    # sin biblioteca o con --no-sub, la tanda es la formal de siempre
+    with contextlib.redirect_stdout(io.StringIO()) as out:
+        cli.main(base + ["plant", "--preset", "mini", "--seed", "5", "--no-sub", "--force"])
+    key = unseal(os.path.join(work, "sealed", "key.bin"))["variants"]
+    plain = dict(plant.plant_run(DOCS, 3, ["A"], 5)[0])
+    assert not any(s["family"] == "sub" for v in key.values() for s in v["slots"])
+    assert {v: open(os.path.join(work, "variants", v + ".txt")).read() for v in key} == plain
+
+
+def test_gap_jobs_and_validation_flow(tmp_path):
+    lib = str(tmp_path / "library")
+    docs = plant.load_docs(DOCS)
+    jobs = gaps.propose_jobs(lib, docs, DOCS)
+    assert len(jobs) == len(docs) and all(j["agent"] == "proponente" for j in jobs)
+    os.chdir(ROOT)
+    inline = gaps.propose_jobs(lib, docs, DOCS, inline=True)
+    assert inline[0]["agent"] == "general-purpose" and inline[0]["model"] == "opus"
+    assert inline[0]["prompt"].endswith(jobs[0]["prompt"]) and "proponente.md" in inline[0]["prompt"]
+    # un proponente de pega: propone un par de cifras iguales por contrato
+    os.makedirs(os.path.join(lib, "proposals"))
+    for doc, text in docs.items():
+        d = gaps.decoys(doc, text, [], __import__("random").Random(doc), n=3)
+        pairs_ = [{"quote": g["passage"], "value": " ".join(g["orig"].split()),
+                   "anchor": g["anchor_text"], "what": "x"} for g in d]
+        json.dump({"pairs": pairs_}, open(os.path.join(lib, "proposals", doc + ".json"), "w"))
+    st = gaps.ingest(lib, docs, DOCS)
+    assert st["editable"] >= 5 and st["decoys"] >= 5 and st["docs_pending"] == 0
+    cands = unseal(os.path.join(lib, "sealed", "cands.bin"))
+    vjobs = gaps.validate_jobs(lib)
+    assert len(vjobs) == 2 * sum(bool(c["items"]) for c in cands.values())
+    job = json.load(open(vjobs[0]["prompt"].split("\n")[0].split(": ", 1)[1]))
+    assert set(job) == {"contract_path", "items"}
+    assert all(set(it) == {"id", "passage", "value", "anchor"} for it in job["items"]), \
+        "el validador no debe poder distinguir un señuelo de una propuesta"
+    # validadores de pega: uno acepta todo, el otro solo las propuestas reales
+    for v in gaps.VALIDATORS:
+        os.makedirs(os.path.join(lib, "validate", "out", v))
+        for doc, info in cands.items():
+            items = [{"id": c["id"], "verdict": "linked" if (v == gaps.VALIDATORS[0] or not c["decoy"])
+                      else "independent"} for c in info["items"]]
+            json.dump({"items": items}, open(os.path.join(lib, "validate", "out", v, doc + ".json"), "w"))
+    assert gaps.validate_jobs(lib, pending=True) == []
+    st = gaps.accept(lib)
+    assert st["accepted"] == st["candidates"] and st["decoys_accepted"] == 0
+    assert st["by_validator"][gaps.VALIDATORS[0]]["decoy"][0] == st["decoys"] > 0
+    library, _ = gaps.load_library(lib)
+    assert plant.plant_run(DOCS, 3, ["A"], 1, library=library)[0]
+    text, n, tot = gaps.audit(lib, 3)
+    assert n == 3 and tot == st["accepted"] and text.count("[ ] sí") == 3
+
+
+def test_validator_bodies_identical():
+    files = sorted(glob.glob(os.path.join(ROOT, ".claude", "agents", "validador-*.md")))
+    assert len(files) == 2 and len({_body(f) for f in files}) == 1
+    for f in files + [os.path.join(ROOT, ".claude", "agents", "proponente.md")]:
+        head = open(f, encoding="utf-8").read().split("---", 2)[1]
+        assert "omitClaudeMd: true" in head and "tools: Read, Write" in head

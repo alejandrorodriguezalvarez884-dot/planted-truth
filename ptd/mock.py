@@ -8,13 +8,13 @@ import os
 import random
 import re
 
-# probabilidad de detección por tier (1 fácil, 3 sutil) y de falsa alarma en un fantasma
+# probabilidad de detección por tier (1 fácil, 4 sutil) y de falsa alarma en un fantasma
 PERFILES = {
-    "revisor-haiku": ((0.80, 0.40, 0.15), 0.05),
-    "revisor-sonnet": ((0.92, 0.60, 0.30), 0.04),
-    "revisor-opus": ((0.97, 0.78, 0.50), 0.03),
+    "revisor-haiku": ((0.80, 0.40, 0.15, 0.08), 0.05),
+    "revisor-sonnet": ((0.92, 0.60, 0.30, 0.18), 0.04),
+    "revisor-opus": ((0.97, 0.78, 0.50, 0.35), 0.03),
 }
-DEFAULT = ((0.85, 0.5, 0.2), 0.05)
+DEFAULT = ((0.85, 0.5, 0.2, 0.1), 0.05)
 
 
 def _quote(vtext, a, b, rng):
@@ -55,7 +55,7 @@ def mock_reviews(work, key, reviewers, seed):
     return n
 
 
-def mock_judges(work, key, pairs, judges, seed, p_fab=0.7, p_omit=(0.55, 0.30, 0.10)):
+def mock_judges(work, key, pairs, judges, seed, p_fab=0.7, p_omit=(0.55, 0.30, 0.10, 0.05)):
     """Juez simulado: caza hallazgos falsos a menudo, pero casi no ve las omisiones sutiles."""
     n = 0
     for judge in judges:

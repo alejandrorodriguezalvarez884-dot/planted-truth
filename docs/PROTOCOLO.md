@@ -74,6 +74,25 @@ Familias sustantivas para la v1 (propuestas por un LLM y validadas antes de plan
 cantidad repetida a distancia con valores distintos, obligaciones que se contradicen y sumas de
 tablas que no cuadran. La dosis natural ahí es la distancia en tokens entre las dos mitades.
 
+La primera ya está en `ptd/gaps.py` como familia `sub`, nivel 4:
+
+- Un modelo lee el contrato original y propone cifras cuyo valor fija otro pasaje (el ancla).
+- El código descarta las que no puede reescribir sin dejar rastro junto al pasaje: letras y
+  cifra se cambian a la vez, no se toca el valor uno y se rechaza la edición si la misma cifra
+  aparece a menos de 300 caracteres.
+- Dos modelos distintos juzgan cada propuesta mezclada con señuelos, que son pares de cifras
+  iguales que nadie propuso. Solo entra lo que ambos dan por ligado, y la tasa de señuelos
+  aceptados se publica como cota de lo que el validador acepta sin mirar.
+- La edición la hace el código con una escalera de valores verosímiles. Ningún modelo escribe
+  texto del contrato.
+- Un revisor puede citar el ancla en vez del pasaje editado. Cuenta como acierto solo si el
+  hallazgo nombra el valor plantado.
+
+Dos sesgos conocidos de esta construcción. Los huecos los elige un modelo de la misma familia
+que luego revisa, así que son huecos que esa familia ve, y eso favorece a los revisores. Y la
+distancia al ancla es una cota superior de la dosis: puede haber otra mención más cercana, o una
+operación aritmética al lado, que el proponente no señaló.
+
 ## 5. Diseño
 
 - Por contrato se eligen huecos: 3 de referencia, 2 de cifra, hasta 2 de término y 3 de control

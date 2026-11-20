@@ -1,6 +1,6 @@
 """CLI: python3 -m ptd <orden>
 
-Órdenes: plant, jobs, check, score, pairs, report, mock, demo, census.
+Órdenes: plant, jobs, check, score, pairs, report, mock, demo, census, gaps.
 Ninguna imprime la verdad plantada salvo `report --reveal N`.
 """
 import argparse
@@ -12,6 +12,7 @@ import shutil
 import sys
 import tempfile
 
+from . import gaps as gaps_mod
 from . import judge as judge_mod
 from . import mock, pairs as pairs_mod, plant, report, score
 from .seal import seal, unseal
@@ -88,7 +89,10 @@ def cmd_plant(a):
     if os.path.isdir(a.work):
         shutil.rmtree(a.work)
     seed = a.seed if a.seed is not None else secrets.randbelow(10 ** 9)
-    variants, key = plant.plant_run(a.contracts, preset["docs"], preset["kinds"], seed)
+    library, lib_stats = (None, None) if a.no_sub else gaps_mod.load_library(a.library)
+    exclude = [x for x in (a.exclude or "").split(",") if x]
+    variants, key = plant.plant_run(a.contracts, preset["docs"], preset["kinds"], seed,
+                                    library=library, exclude=exclude)
     if not variants:
         sys.exit("Ningún contrato de '%s' da para plantar." % a.contracts)
     os.makedirs(_p(a.work, "variants"), exist_ok=True)
@@ -108,11 +112,21 @@ def cmd_plant(a):
     m = {"run_id": run_id, "preset": a.preset, "variants": mv, "reviewers": preset["reviewers"],
          "judges": preset["judges"], "max_base": preset["max_base"], "versions": preset["versions"],
          "mock": False}
+    if lib_stats:
+        m["library"] = {k: lib_stats[k] for k in ("mock", "proposer", "validators", "docs",
+                                                  "candidates", "accepted", "decoys", "decoys_accepted")}
     _save_manifest(a.work, m)
     n_pl = sum(s["planted"] for v in key.values() for s in v["slots"])
     n_docs = len({v["doc"] for v in key.values()})
     print("Tanda %s: %d contratos, %d variantes, %d defectos plantados (sellados)." % (
         run_id, n_docs, len(mv), n_pl))
+    if library is not None:
+        n_sub = sum(s["planted"] and s["family"] == "sub" for v in key.values() for s in v["slots"])
+        print("De ellos, %d sustantivos de la biblioteca%s '%s'." % (
+            n_sub, " SIMULADA" if lib_stats.get("mock") else "", a.library))
+        if n_docs < preset["docs"]:
+            print("Aviso: solo %d contratos tienen huecos sustantivos válidos (se pedían %d)." % (
+                n_docs, preset["docs"]))
     print("Trabajos de revisión: %d. Siguiente: python3 -m ptd jobs reviews" % (
         len(mv) * len(preset["reviewers"])))
 
@@ -200,6 +214,11 @@ def cmd_report(a):
 
 
 def cmd_mock(a):
+    if a.what == "gaps":
+        st = gaps_mod.mock_library(a.library, plant.load_docs(a.contracts))
+        print("Biblioteca SIMULADA en '%s': %d huecos en %d contratos." % (
+            a.library, st["accepted"], st["docs_with_gaps"]))
+        return
     m = _manifest(a.work)
     sealed = _key(a.work)
     if a.what == "reviews":
@@ -219,7 +238,11 @@ def cmd_demo(a):
     ns = argparse.Namespace(work=os.path.join(tmp, "work"), preset=a.preset, docs=None, kinds=None,
                             reviewers=None, judges=None, seed=a.seed, contracts=a.contracts,
                             force=True, what=None, pending=False, max_base=None, versions=None,
-                            reveal=3, save=False)
+                            reveal=3, save=False, library=os.path.join(tmp, "library"),
+                            no_sub=not a.sub, exclude=None)
+    if a.sub:
+        ns.what = "gaps"
+        cmd_mock(ns)
     cmd_plant(ns)
     ns.what = "reviews"
     cmd_mock(ns)
@@ -241,10 +264,62 @@ def cmd_census(a):
                                              len(c["wd"]), len(c["term"])))
 
 
+def _gap_stats(st):
+    print("Candidatos editables: %d, aceptados por todos los validadores: %d." % (
+        st["candidates"], st["accepted"]))
+    print("Señuelos aceptados: %d/%d." % (st["decoys_accepted"], st["decoys"]))
+    for v, by in st["by_validator"].items():
+        print("  %s da por ligados %d/%d candidatos y %d/%d señuelos." % (
+            v, by["real"][0], by["real"][1], by["decoy"][0], by["decoy"][1]))
+    print("Contratos con algún hueco: %d/%d. Huecos por contrato: %s." % (
+        st["docs_with_gaps"], st["docs"], st["per_doc"]))
+    if st["docs_missing_verdicts"]:
+        print("Faltan veredictos de %d contratos: python3 -m ptd gaps jobs validate --pending" %
+              st["docs_missing_verdicts"])
+
+
+def cmd_gaps(a):
+    lib = a.library
+    docs = plant.load_docs(a.contracts)
+    if a.action == "jobs":
+        jobs = (gaps_mod.propose_jobs(lib, docs, a.contracts, a.pending, a.inline) if a.what == "propose"
+                else gaps_mod.validate_jobs(lib, a.pending, a.inline))
+        print(json.dumps(jobs, ensure_ascii=False, indent=1))
+        print("# %d trabajos (%s)" % (len(jobs), "pendientes" if a.pending else "todos"), file=sys.stderr)
+    elif a.action == "ingest":
+        st = gaps_mod.ingest(lib, docs, a.contracts)
+        print("Propuestas leídas: %d. Candidatos editables: %d. Señuelos añadidos: %d." % (
+            st["proposed"], st["editable"], st["decoys"]))
+        for why, n in sorted(st["rejected"].items()):
+            print("  descartadas por %s: %d" % (why, n))
+        if st["docs_pending"]:
+            print("Contratos sin propuesta válida: %d (python3 -m ptd gaps jobs propose --pending)" %
+                  st["docs_pending"])
+        print("Siguiente: python3 -m ptd gaps jobs validate")
+    elif a.action == "accept":
+        _gap_stats(gaps_mod.accept(lib))
+        print("Siguiente: python3 -m ptd gaps audit, y después python3 -m ptd plant ...")
+    elif a.action == "audit":
+        text, n, tot = gaps_mod.audit(lib, a.n)
+        path = os.path.join(lib, "audit.md")
+        with open(path, "w", encoding="utf-8") as fh:
+            fh.write(text)
+        print("Muestra de %d de %d huecos en %s. Es para una persona: contiene la clave." % (n, tot, path))
+    else:
+        _, st = gaps_mod.load_library(lib)
+        if st is None:
+            sys.exit("No hay biblioteca en '%s'. Empieza con: python3 -m ptd gaps jobs propose" % lib)
+        if st.get("mock"):
+            print("Biblioteca SIMULADA.")
+        _gap_stats(st)
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(prog="ptd", description="Verdad plantada: plantar, puntuar, informar.")
     ap.add_argument("--work", default="work", help="carpeta de la tanda (por defecto: work)")
     ap.add_argument("--contracts", default="data/contracts", help="carpeta con contratos .txt")
+    ap.add_argument("--library", default="library",
+                    help="carpeta de la biblioteca de huecos sustantivos (por defecto: library)")
     sub = ap.add_subparsers(dest="cmd", required=True)
 
     s = sub.add_parser("plant", help="genera variantes y sella la clave")
@@ -255,6 +330,8 @@ def main(argv=None):
     s.add_argument("--judges")
     s.add_argument("--seed", type=int)
     s.add_argument("--force", action="store_true")
+    s.add_argument("--no-sub", action="store_true", help="no usa la biblioteca de sustantivos")
+    s.add_argument("--exclude", help="prefijos de contratos que no entran, separados por comas")
     s.set_defaults(fn=cmd_plant)
 
     s = sub.add_parser("jobs", help="lista trabajos para subagentes (JSON)")
@@ -279,16 +356,32 @@ def main(argv=None):
     s.set_defaults(fn=cmd_report)
 
     s = sub.add_parser("mock", help="rellena salidas con agentes SIMULADOS")
-    s.add_argument("what", choices=["reviews", "judges"])
+    s.add_argument("what", choices=["reviews", "judges", "gaps"])
     s.set_defaults(fn=cmd_mock)
 
     s = sub.add_parser("demo", help="tanda completa simulada en una carpeta temporal")
     s.add_argument("--preset", choices=sorted(PRESETS), default="mini")
     s.add_argument("--seed", type=int, default=12)
+    s.add_argument("--sub", action="store_true", help="incluye sustantivos de una biblioteca simulada")
     s.set_defaults(fn=cmd_demo)
 
     s = sub.add_parser("census", help="cuántos huecos ofrece cada contrato")
     s.set_defaults(fn=cmd_census)
+
+    s = sub.add_parser("gaps", help="biblioteca de huecos sustantivos: proponer, validar, aceptar")
+    g = s.add_subparsers(dest="action", required=True)
+    x = g.add_parser("jobs", help="trabajos para subagentes (JSON)")
+    x.add_argument("what", choices=["propose", "validate"])
+    x.add_argument("--pending", action="store_true")
+    x.add_argument("--inline", action="store_true",
+                   help="para sesiones que no tienen cargados los agentes: usa general-purpose "
+                        "con las instrucciones dentro del prompt")
+    g.add_parser("ingest", help="lee las propuestas y prepara la validación")
+    g.add_parser("accept", help="acepta los huecos que todos los validadores confirman")
+    x = g.add_parser("audit", help="escribe una muestra para revisión humana")
+    x.add_argument("--n", type=int, default=12)
+    g.add_parser("status", help="resumen de la biblioteca")
+    s.set_defaults(fn=cmd_gaps)
 
     a = ap.parse_args(argv)
     a.fn(a)

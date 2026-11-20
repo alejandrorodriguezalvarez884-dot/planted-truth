@@ -35,13 +35,14 @@ def build(manifest, key, results, judge_rows=None, judge_missing=0, reveal=0):
     # ---- 1. detección por revisor y nivel
     add("## 1. Detección por revisor y nivel de sutileza")
     add("")
-    add("| Revisor | Nivel 1 | Nivel 2 | Nivel 3 | Falsas alarmas | d′ |")
-    add("|---|---|---|---|---|---|")
+    tiers = list(range(1, max([3] + [o["tier"] for o in obs if o["planted"]]) + 1))
+    add("| Revisor | %s | Falsas alarmas | d′ |" % " | ".join("Nivel %d" % t for t in tiers))
+    add("|" + "---|" * (len(tiers) + 3))
     overall = {}
     for a in agents:
         cells = []
         hk = hn = 0
-        for t in (1, 2, 3):
+        for t in tiers:
             sel = [o for o in obs if o["agent"] == a and o["planted"] and o["tier"] == t]
             k = sum(o["flagged"] for o in sel)
             cells.append(_frac(k, len(sel)))
@@ -51,8 +52,8 @@ def build(manifest, key, results, judge_rows=None, judge_missing=0, reveal=0):
         fk = sum(o["flagged"] for o in ph)
         d = dprime(hk, hn, fk, len(ph))
         overall[a] = (hk, hn)
-        add("| %s | %s | %s | %s | %s | %s |" % (
-            a.replace("revisor-", ""), cells[0], cells[1], cells[2], _frac(fk, len(ph)),
+        add("| %s | %s | %s | %s |" % (
+            a.replace("revisor-", ""), " | ".join(cells), _frac(fk, len(ph)),
             ("%.1f" % d) if d == d else "n/d"))
     add("")
     for a in agents:
@@ -74,6 +75,32 @@ def build(manifest, key, results, judge_rows=None, judge_missing=0, reveal=0):
             add("| %s | %d | %s |" % (DESCRIPCION[kind], TIER[kind],
                                       _pct(sum(o["flagged"] for o in sel), len(sel))))
     add("")
+
+    has_sub = any(o["family"] == "sub" for o in obs)
+    if has_sub:
+        add("Sustantivos (nivel 4) por revisor y distancia al ancla, con sus controles sin editar:")
+        add("")
+        add("| Revisor | Ancla cercana | Ancla lejana | Controles señalados |")
+        add("|---|---|---|---|")
+        for a in agents:
+            cells = []
+            for kind in ("sub_near", "sub_far"):
+                sel = [o for o in obs if o["agent"] == a and o["kind"] == kind]
+                cells.append(_frac(sum(o["flagged"] for o in sel), len(sel)))
+            ph = [o for o in obs if o["agent"] == a and o["family"] == "sub" and not o["planted"]]
+            add("| %s | %s | %s | %s |" % (a.replace("revisor-", ""), cells[0], cells[1],
+                                           _frac(sum(o["flagged"] for o in ph), len(ph))))
+        add("")
+        lib = manifest.get("library") or {}
+        if lib:
+            add("Biblioteca de huecos sustantivos%s: %d candidatos editables propuestos por %s sobre "
+                "%d contratos, %d aceptados por los %d validadores. Señuelos (pares de cifras iguales "
+                "que nadie propuso) aceptados: %s." % (
+                    " SIMULADA" if lib.get("mock") else "", lib.get("candidates", 0),
+                    lib.get("proposer", "?"), lib.get("docs", 0), lib.get("accepted", 0),
+                    len(lib.get("validators", [])),
+                    _frac(lib.get("decoys_accepted", 0), lib.get("decoys", 0))))
+            add("")
 
     # ---- 3. calidad de los datos
     add("## 3. Calidad de los datos")
@@ -139,7 +166,7 @@ def build(manifest, key, results, judge_rows=None, judge_missing=0, reveal=0):
             sl = [x for r in rows for x in r.get("second_look", [])]
             if sl:
                 parts = []
-                for t in (1, 2, 3):
+                for t in tiers:
                     tt = [h for tier, h in sl if tier == t]
                     if tt:
                         parts.append("nivel %d: %s" % (t, _frac(sum(tt), len(tt))))
@@ -166,16 +193,22 @@ def build(manifest, key, results, judge_rows=None, judge_missing=0, reveal=0):
         add("")
         shown = 0
         for vid, info in sorted(key.items()):
-            for s in info["slots"]:
+            # de cada variante, el ejemplo más sutil
+            for s in sorted(info["slots"], key=lambda s: -(s["tier"] or 0)):
                 if not s["planted"] or shown >= reveal:
                     continue
                 who = [o["agent"].replace("revisor-", "") for o in obs
                        if o["vid"] == vid and o["slot"] == s["slot"] and o["flagged"]]
                 miss = [o["agent"].replace("revisor-", "") for o in obs
                         if o["vid"] == vid and o["slot"] == s["slot"] and not o["flagged"]]
-                add("- **%s** (nivel %d), contrato `%s`: «%s» pasó a ser «%s». Cazado por: %s. "
+                extra = ""
+                if s.get("anchor_context"):
+                    extra = " El ancla, a %d caracteres, sigue diciendo: «%s»." % (
+                        s["dist"], s["anchor_context"])
+                add("- **%s** (nivel %d), contrato `%s`: «%s» pasó a ser «%s».%s Cazado por: %s. "
                     "Se les escapó a: %s." % (
-                        DESCRIPCION[s["kind"]], s["tier"], info["doc"], s["orig"], s["new"],
+                        DESCRIPCION[s["kind"]], s["tier"], info["doc"], " ".join(s["orig"].split()),
+                        " ".join(s["new"].split()), extra,
                         ", ".join(who) or "nadie", ", ".join(miss) or "nadie"))
                 shown += 1
                 break
@@ -187,12 +220,17 @@ def build(manifest, key, results, judge_rows=None, judge_missing=0, reveal=0):
     if small:
         add("- Muestra pequeña: mira los intervalos, no los porcentajes. Sirve para ver si la "
             "tubería y la escalera de niveles funcionan, no para ordenar modelos.")
-    add("- Los niveles 1 a 3 son una hipótesis de dificultad a priori. Si los datos no la ordenan "
-        "así, manda el dato.")
+    add("- Los niveles 1 a %d son una hipótesis de dificultad a priori. Si los datos no la ordenan "
+        "así, manda el dato." % tiers[-1])
     add("- Aislamiento por instrucciones: los subagentes podrían abrir otros ficheros del repo. "
         "Para el experimento real se llama a los modelos por API, sin acceso a ficheros.")
     add("- Los contratos son públicos (EDGAR, vía CUAD) y pueden estar memorizados. El experimento "
         "real usa contratos posteriores al corte de entrenamiento.")
-    add("- Los defectos de esta versión son formales (coherencia interna). Los sustantivos llegan "
-        "con las familias validadas de la v1.")
+    if has_sub:
+        add("- Los sustantivos de esta tanda son solo cantidades repetidas. Los propone y valida la "
+            "misma familia de modelos que luego revisa, así que el sesgo de selección juega a favor "
+            "de los revisores. Falta la auditoría humana de una muestra de la biblioteca.")
+    else:
+        add("- Los defectos de esta versión son formales (coherencia interna). Los sustantivos "
+            "necesitan una biblioteca de huecos validados (`python3 -m ptd gaps`).")
     return "\n".join(L) + "\n"

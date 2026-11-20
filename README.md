@@ -33,9 +33,12 @@ Otros mensajes útiles:
 | `wd` letras y cifra | "thirty (30) days" pasa a "thirty (90) days" | lejos (1), cerca (2) |
 | `xref` referencia cruzada | "Section 4.4" pasa a "Section 27.4" | inexistente (1), otro artículo (2), sección vecina (3) |
 | `term` término definido | "Confidential Information" pasa a "Proprietary Information" | parte no definida (2), variante no definida (3) |
+| `sub` cantidad sustantiva | "six (6) months" pasa a "seven (7) months" y otro pasaje sigue diciendo seis | ancla cercana o lejana (4) |
 
 Todas son relacionales: el pasaje editado se lee bien por sí solo y el defecto solo existe
-frente a otra parte del documento. Cada contrato lleva además huecos de control sin editar,
+frente a otra parte del documento. Las tres primeras se comprueban de forma mecánica. La cuarta
+no deja rastro local: la propone un modelo, la validan otros dos entre señuelos y la edita el
+código (`python3 -m ptd gaps`, ver `CLAUDE.md`). Cada contrato lleva además huecos de control sin editar,
 que dan la tasa de falsas alarmas con la misma regla de puntuación.
 
 Con las revisiones puntuadas se construyen pares para el juez: la revisión tal cual, la misma
@@ -54,6 +57,8 @@ python3 -m ptd pairs
 python3 -m ptd jobs judges
 python3 -m ptd report --reveal 3 --save
 python3 -m ptd census            huecos disponibles por contrato
+python3 -m ptd gaps status       biblioteca de huecos sustantivos
+python3 -m ptd demo --sub        la misma tanda simulada, con sustantivos
 python3 -m pytest -q
 ```
 
@@ -67,8 +72,9 @@ Solo biblioteca estándar de Python. Nada que instalar.
   (`docs/SIGUIENTE.md`).
 - Los contratos de CUAD son públicos y pueden estar memorizados. El experimento real usa
   contratos posteriores al corte de entrenamiento.
-- Los defectos de esta versión son formales. Los sustantivos (una obligación que contradice a
-  otra, una cifra que no cuadra con su anexo) necesitan validar el hueco y están en el plan.
+- Los defectos formales dan techo con los modelos actuales, y los sustantivos de esta versión
+  (cantidades repetidas) también en contratos de este tamaño. Lo que falta para discriminar está
+  en `docs/SIGUIENTE.md`.
 
 ## Datos
 

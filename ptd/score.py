@@ -4,6 +4,11 @@ Un hueco cuenta como señalado si (a) la cita de algún hallazgo se localiza en 
 y solapa el hueco (con un margen), o (b) el hallazgo menciona la firma única del defecto
 (por ejemplo "section 27.4"). Los huecos sin editar (fantasmas) miden la tasa base de
 falsas alarmas con exactamente la misma regla.
+
+Los sustantivos tienen dos mitades. Un revisor puede citar con toda razón el pasaje que no se
+tocó (el ancla) y decir que choca con el otro. Eso cuenta como (c): la cita solapa el ancla y
+el hallazgo nombra el valor plantado. Sin esa segunda condición, cualquier hallazgo que pasara
+por el ancla se apuntaría el acierto.
 """
 import json
 import os
@@ -81,6 +86,19 @@ def _sig_ok(sig):
     return bool(sig) and len(sig) >= 8 and (" " in sig or any(c.isdigit() for c in sig))
 
 
+def _names_value(blob, new):
+    """¿Nombra el hallazgo el valor plantado? Vale la forma completa, las letras o la cifra."""
+    full = normalize(new)
+    forms = [full]
+    if "(" in full:
+        forms.append(full.split("(")[0].strip())
+        digits = re.search(r"\d[\d,]*(?:\.\d+)?", full)
+        if digits:
+            forms.append(digits.group())
+    return any(re.search(r"(?<![a-z0-9.,$-])(?<!section )(?<!article )" + re.escape(f)
+                         + r"(?![a-z0-9-])(?![.,]\d)", blob) for f in forms if f)
+
+
 def match(vtext, slots, findings, pad=PAD):
     """Para cada hueco, índices de los hallazgos que lo señalan. También estadísticas de citas."""
     vnorm, vidx = normalize_with_map(vtext)
@@ -97,6 +115,9 @@ def match(vtext, slots, findings, pad=PAD):
             ok = any(overlaps(sp, s["span"], pad) for sp in located[i])
             if not ok and s["planted"] and _sig_ok(s.get("signature")):
                 ok = s["signature"] in blobs[i]
+            if not ok and s["planted"] and s.get("anchor"):
+                ok = (any(overlaps(sp, s["anchor"]) for sp in located[i])
+                      and _names_value(blobs[i], s["new"]))
             if ok:
                 idx.append(i)
         hits[s["slot"]] = idx

@@ -1,13 +1,17 @@
 """Plantado determinista de defectos sobre contratos reales.
 
-Tres familias, todas relacionales (el pasaje editado es fluido por sí solo; el defecto
-solo existe en relación con otra parte del documento):
+Tres familias formales, todas relacionales (el pasaje editado es fluido por sí solo; el
+defecto solo existe en relación con otra parte del documento):
 
   wd    cifra en letras y en números que no coinciden       "thirty (30) days" -> "thirty (90) days"
   xref  referencia cruzada rota o equivocada                 "Section 4.4" -> "Section 27.4"
   term  término definido sustituido por uno no definido      "Confidential Information" -> "Proprietary Information"
 
-Cada familia tiene niveles con una hipótesis a priori de dificultad (tier 1 fácil, 3 sutil).
+Y una sustantiva, que solo se planta si hay biblioteca de huecos validados (ver `gaps.py`):
+
+  sub   cantidad coherente por sí sola que otro pasaje contradice   "six (6) months" -> "seven (7) months"
+
+Cada familia tiene niveles con una hipótesis a priori de dificultad (tier 1 fácil, 4 sutil).
 El orden real lo dicen los datos, no esta tabla.
 """
 import hashlib
@@ -21,7 +25,9 @@ TIER = {
     "wd_far": 1, "xref_ghost": 1,
     "wd_near": 2, "xref_far": 2, "term_role": 2,
     "xref_sibling": 3, "term_variant": 3,
+    "sub_near": 4, "sub_far": 4,
 }
+SUB_NEAR = 4000  # caracteres entre la cifra y su ancla por debajo de los cuales el hueco es "cercano"
 FAMILY = {k: k.split("_")[0] for k in TIER}
 
 DESCRIPCION = {
@@ -32,6 +38,8 @@ DESCRIPCION = {
     "xref_sibling": "referencia a la sección vecina equivocada",
     "term_role": "nombre de parte que el contrato no define (residuo de plantilla)",
     "term_variant": "variante no definida de un término definido",
+    "sub_near": "cantidad que contradice a otro pasaje cercano",
+    "sub_far": "cantidad que contradice a otro pasaje lejano",
 }
 
 # ----------------------------------------------------------------------------- números
@@ -309,6 +317,37 @@ def find_term(text):
     return out
 
 
+# ------------------------------------------------------------------------- sustantivos
+
+def find_sub(text, gaps):
+    """Huecos de la biblioteca que siguen encajando en el texto."""
+    out = []
+    for g in gaps or []:
+        a, b = g["span"]
+        if text[a:b] != g["orig"]:
+            continue
+        out.append({"family": "sub", "span": (a, b), "anchor": tuple(g["anchor"]), "new": g["new"],
+                    "dist": g["dist"], "levels": ["sub_near" if g["dist"] < SUB_NEAR else "sub_far"]})
+    return out
+
+
+def _pick_sub(cands, n, taken, rng, min_gap=250, head=400):
+    """Como `_pick`, pero el ancla también ocupa sitio: nada más se edita encima de ella."""
+    pool = [c for c in cands if c["span"][0] >= head]
+    rng.shuffle(pool)
+    got = []
+    for c in pool:
+        if len(got) >= n:
+            break
+        mine = [c["span"], c["anchor"]]
+        if all(abs(m[0] - t["span"][0]) >= min_gap and not (m[0] < t["span"][1] and t["span"][0] < m[1])
+               for m in mine for t in taken):
+            got.append(c)
+            taken.append(c)
+            taken.append({"span": c["anchor"]})
+    return got
+
+
 # ------------------------------------------------------------------------------ selección
 
 def census(text):
@@ -326,7 +365,8 @@ def _pick(cands, n, taken, rng, min_gap=250, head=400, pred=None, distinct=None)
             break
         if distinct and distinct(c) in seen:
             continue
-        if all(abs(c["span"][0] - t["span"][0]) >= min_gap for t in taken):
+        if all(abs(c["span"][0] - t["span"][0]) >= min_gap
+               and not (c["span"][0] < t["span"][1] and t["span"][0] < c["span"][1]) for t in taken):
             got.append(c)
             taken.append(c)
             if distinct:
@@ -334,22 +374,28 @@ def _pick(cands, n, taken, rng, min_gap=250, head=400, pred=None, distinct=None)
     return got
 
 
-def choose_slots(text, rng):
-    """Elige los huecos de un documento. Devuelve None si no da para un mínimo."""
+def choose_slots(text, rng, gaps=None):
+    """Elige los huecos de un documento. Devuelve None si no da para un mínimo.
+
+    Con huecos sustantivos se plantan menos formales, para que el total siga cabiendo en el
+    tope de hallazgos del revisor. Sin ellos el resultado es el de siempre.
+    """
     c = census(text)
     taken = []
+    sub = _pick_sub(find_sub(text, gaps), 3, taken, rng) if gaps else []
+    n_xr, n_wd = (2, 1) if sub else (3, 2)
     full = lambda s: len(s["levels"]) == 3
-    xr = _pick(c["xref"], 3, taken, rng, pred=full)
-    if len(xr) < 3:
-        xr += _pick(c["xref"], 3 - len(xr), taken, rng)
-    wd = _pick(c["wd"], 2, taken, rng)
+    xr = _pick(c["xref"], n_xr, taken, rng, pred=full)
+    if len(xr) < n_xr:
+        xr += _pick(c["xref"], n_xr - len(xr), taken, rng)
+    wd = _pick(c["wd"], n_wd, taken, rng)
     role = _pick(c["term"], 1, taken, rng, pred=lambda s: s["levels"] == ["term_role"])
     var = _pick(c["term"], 1, taken, rng, pred=lambda s: s["levels"] == ["term_variant"])
     # huecos de control que nunca se editan (fantasmas): miden falsas alarmas
     ph = (_pick(c["xref"], 1, taken, rng) + _pick(c["wd"], 1, taken, rng) +
           _pick(c["term"], 1, taken, rng))
     slots = []
-    for group, name in ((xr, "x"), (wd, "w"), (role, "r"), (var, "v"), (ph, "p")):
+    for group, name in ((sub, "s"), (xr, "x"), (wd, "w"), (role, "r"), (var, "v"), (ph, "p")):
         for i, s in enumerate(group):
             s = dict(s)
             s["slot"] = "%s%d" % (name, i + 1)
@@ -370,8 +416,12 @@ def assign_levels(slots, kind):
     if kind == "clean":
         return {s["slot"]: None for s in slots}
     xi = wi = 0
+    subs = [s["slot"] for s in slots if s["family"] == "sub"]
+    # con tres sustantivos, uno queda sin editar y hace de control; cuál, depende de la variante
+    sub_off = {"A": subs[-1:], "B": subs[:1]}[kind] if len(subs) >= 3 else (
+        subs[:1] if kind == "B" and len(subs) == 2 else [])
     for s in slots:
-        if s["control"]:
+        if s["control"] or s["slot"] in sub_off:
             out[s["slot"]] = None
         elif s["family"] == "xref":
             want = _XREF_ROT[kind][xi % 3]
@@ -423,9 +473,16 @@ def build_variant(text, slots, levels, rng):
     out.append(text[cursor:])
     vtext = "".join(out)
     vnorm, _ = normalize_with_map(vtext)
+    deltas = sorted((e[1][1], len(e[2]) - (e[1][1] - e[1][0])) for e in edits if e[1] is not None)
+    moved = lambda x: x + sum(d for end, d in deltas if end <= x)
     key = []
     for s, lvl, n0, n1, orig, newtxt in recs:
         assert vtext[n0:n1] == newtxt, "desfase de offsets en %s" % s["slot"]
+        anchor = None
+        if s["family"] == "sub":
+            anchor = [moved(s["anchor"][0]), moved(s["anchor"][1])]
+            assert vtext[anchor[0]:anchor[1]] == text[s["anchor"][0]:s["anchor"][1]], \
+                "el ancla de %s ha cambiado" % s["slot"]
         sig = None
         if lvl is not None:
             cand = normalize(newtxt)
@@ -439,6 +496,8 @@ def build_variant(text, slots, levels, rng):
             "span": [n0, n1], "orig": orig, "new": newtxt if lvl else None, "signature": sig,
             "context": vtext[max(0, n0 - 90):n1 + 90].replace("\n", " "),
             "pos_frac": round(n0 / max(1, len(vtext)), 3),
+            "anchor": anchor, "dist": s.get("dist"),
+            "anchor_context": " ".join(vtext[anchor[0]:anchor[1]].split()) if anchor else None,
         })
     return vtext, key
 
@@ -456,11 +515,15 @@ def load_docs(docs_dir):
     return docs
 
 
-def plant_run(docs_dir, n_docs, kinds, seed):
-    """Genera todas las variantes de una tanda. Devuelve (variantes, clave)."""
+def plant_run(docs_dir, n_docs, kinds, seed, library=None, exclude=()):
+    """Genera todas las variantes de una tanda. Devuelve (variantes, clave).
+
+    `library` es el mapa de huecos sustantivos por contrato. Si se pasa, solo entran los
+    contratos que tienen alguno y cuyo texto no ha cambiado desde que se validaron.
+    """
     rng = random.Random(seed)
     docs = load_docs(docs_dir)
-    names = sorted(docs)
+    names = [n for n in sorted(docs) if not any(n.startswith(x) for x in exclude)]
     rng.shuffle(names)
     variants, key = [], {}
     used = 0
@@ -468,8 +531,15 @@ def plant_run(docs_dir, n_docs, kinds, seed):
         if used >= n_docs:
             break
         text = docs[name]
-        slots = choose_slots(text, random.Random("%s|%s" % (seed, name)))
-        if not slots:
+        gaps = None
+        if library is not None:
+            entry = library.get(name) or {}
+            gaps = entry.get("gaps") if entry.get("sha") == hashlib.sha1(
+                text.encode("utf-8")).hexdigest()[:12] else None
+            if not gaps:
+                continue
+        slots = choose_slots(text, random.Random("%s|%s" % (seed, name)), gaps)
+        if not slots or (gaps and not any(s["family"] == "sub" for s in slots)):
             continue
         used += 1
         for kind in kinds:

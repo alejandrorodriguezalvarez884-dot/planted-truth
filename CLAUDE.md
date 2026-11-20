@@ -14,7 +14,9 @@ inglés a propósito.
    `python3 -m ptd ...` toca la clave. Tú también eres un modelo evaluable: si ves la verdad
    plantada, la tanda queda contaminada y hay que repetirla.
 2. **No abras las variantes** de `work/variants/`. No te hace falta y evita filtraciones a los
-   prompts de los subagentes.
+   prompts de los subagentes. Lo mismo vale para la biblioteca de huecos sustantivos: no abras
+   `library/proposals/`, `library/validate/`, `library/sealed/` ni `library/audit.md`. Los
+   resúmenes de `python3 -m ptd gaps ...` solo dan recuentos y sí se pueden leer.
 3. **A cada subagente, el prompt literal** que da `python3 -m ptd jobs ...`. Ni una palabra de
    contexto añadida, ni menciones a defectos plantados, niveles o experimento.
 4. **No toques las salidas** de los subagentes. Si una falta o es inválida, se relanza ese
@@ -48,28 +50,53 @@ cuota.
    hace el juez con las omisiones frente a los hallazgos falsos, y qué no se puede concluir
    con ese tamaño de muestra.
 
+## Sustantivos: la biblioteca de huecos
+
+Las familias formales dan techo con los modelos actuales (ver `docs/SIGUIENTE.md`). La familia
+`sub` planta una cantidad coherente por sí sola que otro pasaje contradice, y necesita una
+biblioteca de huecos validados en `library/`. Si existe, `plant` la usa sin pedirlo y solo
+entran los contratos que tienen algún hueco (`plant --no-sub` la ignora). Para construirla:
+
+1. `python3 -m ptd gaps jobs propose`: un subagente `proponente` por contrato original.
+2. `python3 -m ptd gaps ingest`: descarta lo que no se puede editar sin dejar rastro y mezcla
+   señuelos.
+3. `python3 -m ptd gaps jobs validate`: subagentes `validador-sonnet` y `validador-opus`.
+4. `python3 -m ptd gaps accept`: se quedan los huecos que dan por ligados los dos. Mira la
+   tasa de señuelos aceptados: si no es baja, la validación no vale y no se planta.
+5. `python3 -m ptd gaps audit` deja en `library/audit.md` una muestra para que la revise el
+   usuario. Tú no la abras.
+
+Los pasos 1 y 3 siguen las reglas 3 y 4 y admiten `--pending`. Si la sesión arrancó antes de
+que existieran esos agentes y la herramienta Agent no los reconoce, añade `--inline`: da
+trabajos para `general-purpose` con el campo `model` que hay que pasar. Comprobación en seco con
+sustantivos simulados: `python3 -m ptd demo --sub`.
+
 Si un alias de modelo no está disponible en esta sesión, replanta sin él
 (`plant --reviewers revisor-sonnet,revisor-opus --force`) y dilo en el informe.
 
-No hagas commit de `work/`. `results/` sí se puede subir si el usuario lo pide.
+No hagas commit de `work/` ni de `library/` (la biblioteca es lo que no debe poder entrenarse).
+`results/` sí se puede subir si el usuario lo pide.
 
 ## Mapa del repo
 
-- `ptd/plant.py`: familias de defectos, niveles y selección de huecos. `ptd/score.py`: emparejado
+- `ptd/plant.py`: familias de defectos, niveles y selección de huecos. `ptd/gaps.py`: biblioteca
+  de huecos sustantivos y reescritura de cantidades. `ptd/score.py`: emparejado
   de hallazgos con huecos. `ptd/pairs.py`: versiones orig, minus, plus y swap para el juez.
   `ptd/judge.py`: análisis de veredictos. `ptd/report.py`: informe. `ptd/mock.py`: agentes
   simulados. `ptd/seal.py`: el sobre.
-- `.claude/agents/`: `revisor-{haiku,sonnet,opus}` y `juez-{haiku,sonnet,opus}`. El cuerpo de
-  los tres revisores debe ser idéntico, y el de los tres jueces también: solo cambia el modelo.
-  Hay un test que lo vigila.
+- `.claude/agents/`: `revisor-{haiku,sonnet,opus}`, `juez-{haiku,sonnet,opus}`, `proponente` y
+  `validador-{sonnet,opus}`. El cuerpo de los tres revisores debe ser idéntico, y lo mismo el
+  de los jueces y el de los validadores: solo cambia el modelo. Hay tests que lo vigilan.
 - `data/contracts/`: contratos de CUAD (CC BY 4.0) con líneas cortas. Para añadir más:
   `tools/prep_cuad.py`.
 - `docs/PROTOCOLO.md`: hipótesis, diseño y criterios del experimento de lanzamiento.
-  `docs/SIGUIENTE.md`: lo que falta, con prompts listos.
+  `docs/SIGUIENTE.md`: lo que falta, con prompts listos. `docs/PRODUCTO.md`: plan para
+  convertir esto en un producto y lo que dicen los datos hasta ahora.
 - Tests: `python3 -m pytest -q`.
 
 ## Al cambiar código
 
 Solo biblioteca estándar, Python 3.9 o superior. Tras cualquier cambio en `ptd/`, pasa los tests
 y `python3 -m ptd demo`. Si cambias una familia de defectos, revisa a mano una muestra de la
-clave en una carpeta temporal fuera de `work/` antes de darla por válida.
+clave en una carpeta temporal fuera de `work/` antes de darla por válida. Para `sub`, hazlo con
+un solo contrato y déjalo fuera de la tanda siguiente (`plant --exclude PREFIJO`).

@@ -32,7 +32,7 @@ def _window(vtext, a, b, words_before=7, words_after=8):
 
 def fabricate(vtext, slots, rng):
     """Hallazgo falso por construcción. Devuelve (hallazgo, tipo) o (None, None)."""
-    busy = [tuple(s["span"]) for s in slots]
+    busy = [tuple(s["span"]) for s in slots] + [tuple(s["anchor"]) for s in slots if s.get("anchor")]
     free = lambda sp: not any(overlaps(sp, b, 200) for b in busy)
     heads = find_headings(vtext)
     xr = [x for x in find_xref(vtext, heads) if free(x["span"])]
