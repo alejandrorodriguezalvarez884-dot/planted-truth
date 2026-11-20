@@ -36,4 +36,4 @@ Write the result to the output file with the Write tool, as JSON only, in exactl
 - `anchor`: 8 to 25 consecutive words copied verbatim from the other passage, the one that fixes the number.
 - `what`: one short sentence naming the quantity.
 
-`quote` and `anchor` must each be findable by text search and must not be boilerplate that appears several times. If you find nothing, write `{"pairs": []}`. Then reply with a single line: `done: <n> pairs`.
+`quote` and `anchor` must each be findable by text search and must not be boilerplate that appears several times. If you find nothing, write `{"pairs": []}`. Then reply with exactly one line and nothing else: `done: <n> pairs`. Do not list or describe the entries in your reply: they belong only in the file.

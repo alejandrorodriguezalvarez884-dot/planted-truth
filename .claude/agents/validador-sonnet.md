@@ -29,4 +29,4 @@ Write JSON only to the output file with the Write tool, in exactly this shape:
 {"items": [{"id": "...", "verdict": "linked"}]}
 ```
 
-One entry per item of the job, with the same `id`. Then reply with a single line: `done: <n> linked`.
+One entry per item of the job, with the same `id`. Then reply with exactly one line and nothing else: `done: <n> linked`. Do not describe the items or your reasons in your reply.
