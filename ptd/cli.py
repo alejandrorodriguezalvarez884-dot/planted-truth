@@ -284,7 +284,7 @@ def main(argv=None):
 
     s = sub.add_parser("demo", help="tanda completa simulada en una carpeta temporal")
     s.add_argument("--preset", choices=sorted(PRESETS), default="mini")
-    s.add_argument("--seed", type=int, default=7)
+    s.add_argument("--seed", type=int, default=12)
     s.set_defaults(fn=cmd_demo)
 
     s = sub.add_parser("census", help="cuántos huecos ofrece cada contrato")
