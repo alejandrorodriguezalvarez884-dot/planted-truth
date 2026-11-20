@@ -73,7 +73,8 @@ Solo biblioteca estándar de Python. Nada que instalar.
 - Los contratos de CUAD son públicos y pueden estar memorizados. El experimento real usa
   contratos posteriores al corte de entrenamiento.
 - En los contratos cortos de `data/contracts/` hay techo: los tres modelos cazan casi todo. Con
-  los de `data/contracts-largos/` el modelo pequeño cae y los grandes no. Las cifras están en
+  los de `data/contracts-largos/` y `data/contracts-muy-largos/` lo pierden, sobre todo en los
+  defectos sustantivos. Son tres contratos por longitud: falta replicar. Las cifras están en
   `docs/PRODUCTO.md` y lo que falta en `docs/SIGUIENTE.md`.
 
 ## Datos

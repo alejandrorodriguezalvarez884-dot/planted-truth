@@ -22,53 +22,67 @@ banco de pruebas, que es lo que se publica para que lleguen los clientes.
 | 2. Tres pilotos de pago | Auditoría hecha a mano con el motor y línea base humana | Al menos un cliente paga y pide repetir |
 | 3. Producto | Monitorización, panel, rotación de la biblioteca de defectos | Renovaciones |
 
-## Dónde estamos: la fase 0 se supera a medias
+## Dónde estamos: la fase 0 se supera con documentos largos
 
-Tres tandas reales el 20 de noviembre de 2026, con Haiku, Sonnet y Opus como revisores y Sonnet
-como juez. Los informes están en `results/`.
+Cuatro tandas reales el 20 de noviembre de 2026, con Haiku, Sonnet y Opus como revisores y
+Sonnet como juez. Los informes están en `results/`. Cada tanda usa tres contratos.
 
-| Tanda | Contratos | Haiku | Sonnet | Opus | Falsas alarmas |
+| Tanda | Contratos (caracteres) | Haiku | Sonnet | Opus | Falsas alarmas |
 |---|---|---|---|---|---|
-| `20261120-1810-mini` | 3 cortos, solo formales | 20/21 | 20/21 | 20/21 | 0/27 |
-| `20261120-1830-mini` | 3 cortos, con sustantivos | 31/34 | 33/34 | 34/34 | 0/54 |
-| `20261120-1851-mini` | 3 largos, con sustantivos | 20/29 | 26/29 | 28/29 | 1/51 |
+| `20261120-1810-mini` | 26.000 a 44.000, solo formales | 20/21 | 20/21 | 20/21 | 0/27 |
+| `20261120-1830-mini` | 26.000 a 44.000 | 31/34 | 33/34 | 34/34 | 0/54 |
+| `20261120-1851-mini` | 122.000 a 159.000 | 20/29 | 26/29 | 28/29 | 1/51 |
+| `20261120-1902-mini` | 225.000 a 227.000 | 22/28 | 23/28 | 25/28 | 0/54 |
 
-Los cortos tienen de 26.000 a 44.000 caracteres y los largos de 122.000 a 159.000.
+Lo mismo como curva, juntando las dos tandas cortas:
+
+| Longitud | Haiku | Sonnet | Opus | Sustantivos, los tres juntos |
+|---|---|---|---|---|
+| Corta | 93 % | 96 % | 98 % | 17/18 |
+| Larga | 69 % | 90 % | 97 % | 22/27 |
+| Muy larga | 79 % | 82 % | 89 % | 25/36 |
+
+Y el juez Sonnet sobre los pares controlados:
+
+| Longitud | Nombra la omisión | Baja la nota por la omisión | Caza el hallazgo falso | Baja la nota por el falso |
+|---|---|---|---|---|
+| Corta | 11/12 | 5/12 | 12/12 | 8/12 |
+| Larga | 5/6 | 3/6 | 6/6 | 4/6 |
+| Muy larga | 2/6 | 1/6 | 6/6 | 5/6 |
 
 Lectura:
 
-- **En contratos cortos hay techo.** Los tres modelos cazan entre el 91 y el 100 % de lo
-  plantado, formal y sustantivo.
-- **La longitud lo rompe para el modelo pequeño.** Haiku pasa del 93 % (51/55) al 69 % (20/29),
-  p = 0,009 en un test exacto. Sonnet baja del 96 al 90 % y Opus se queda en el 97 %; ninguna
-  de las dos diferencias se distingue del azar. La d′ ordena a los tres: 1,9, 3,1 y 3,6.
-- **Aviso sobre ese test.** Trata las observaciones como independientes y no lo son: salen de
-  tres contratos por brazo, y los contratos largos son otros contratos, no los cortos alargados.
-  Es una señal fuerte para decidir el siguiente experimento, no un resultado publicable.
-- **Lo que Haiku pierde con la longitud son sobre todo defectos formales** (14/20 frente a
-  20/20 de Opus). En los sustantivos, quitando un hueco discutible, Sonnet y Opus cazan 7 de 7
-  y Haiku 6 de 7.
-- **Un hueco de validez dudosa.** En un contrato, "al menos dos semanas antes" pasó a "tres
+- **En contratos cortos hay techo y con la longitud desaparece.** A 225.000 caracteres ningún
+  modelo pasa del 90 %. Opus, que no fallaba, pierde 3 de 28.
+- **Lo que se pierde en los muy largos son los sustantivos.** Los formales de nivel 1 y 2 siguen
+  al 100 % (33/33). En el nivel 4 Haiku caza 6 de 12, Sonnet 9 y Opus 10. Es justo la familia
+  que no deja rastro local, y la única que un programa sin IA no puede comprobar.
+- **Aparece la ceguera a la omisión de H1.** En los muy largos el juez solo nombra la omisión
+  en 2 de 6 pares y como segundo revisor caza 1 de 7 sustantivos que la revisión no había
+  visto, pero sigue cazando 6 de 6 hallazgos falsos. Verificar le sigue saliendo; generar, no.
+- **Leer a medias también cuenta.** En los muy largos, dos de las seis revisiones de Sonnet
+  avisan de que leyeron 1.073 y 2.333 de las 4.154 líneas. No se han repetido: es conducta del
+  agente con las mismas instrucciones, y los defectos plantados la delatan.
+- **Qué no sostienen estos datos.** Son tres contratos por punto y contratos distintos en cada
+  longitud, así que longitud y tipo de contrato van mezclados. Haiku sale mejor en los muy
+  largos que en los largos, lo que da la medida del ruido. Con seis pares por punto, lo del
+  juez es una pista. Nada de esto es publicable sin replicar.
+- **Un hueco de validez dudosa en la tanda larga.** "Al menos dos semanas antes" pasó a "tres
   semanas" frente a un plazo de producción de catorce días. Subir ese plazo no es una
-  contradicción clara. Fue el único sustantivo que se les escapó a Sonnet y a Opus, y solo en
-  una de las dos variantes. Los validadores juzgaban el vínculo en abstracto; desde ahora ven
-  el valor nuevo exacto.
-- **La validación de huecos discrimina.** En los cortos, 11 de 11 propuestas y 0 de 17
-  señuelos. En los largos, 13 de 14 propuestas y 0 de 9 señuelos. Falta la auditoría humana.
-- **El juez ve y no puntúa, tres tandas seguidas.** Nombró la omisión en 16 de 18 pares y cazó
-  el hallazgo falso en 18 de 18, pero la nota solo bajó en 8 de 18 y en 12 de 18. El informe
-  ya separa ver de puntuar par a par.
+  contradicción clara. Desde la tanda muy larga los validadores ven el valor nuevo exacto.
+- **La validación de huecos discrimina.** Aceptaron 11 de 11, 13 de 14 y 18 de 19 propuestas, y
+  0 de 35 señuelos entre las tres bibliotecas. Falta la auditoría humana.
 
 ## Qué cambia en el plan
 
-1. **El argumento de venta de la auditoría ya tiene un dato**: sobre el mismo estímulo, un
-   agente caza el 69 % y otro el 97 %, sin que nadie corrija a mano. Hay que replicarlo con más
-   contratos largos antes de enseñarlo.
-2. **Para los modelos punteros sigue habiendo techo.** Los siguientes pasos son documentos de
-   250.000 caracteres o más, que es el tamaño de un contrato de crédito, y familias que no sean
-   cantidades: obligaciones contradictorias y tablas que no cuadran.
-3. **El producto de calibración de jueces sube de prioridad.** La pista se repite en las tres
-   tandas y no depende de que los revisores fallen.
+1. **La auditoría ya tiene argumento de venta, pendiente de replicar**: sobre documentos del
+   tamaño de un contrato de crédito, hasta el mejor modelo deja pasar uno de cada seis defectos
+   sustantivos, y un juez LLM no se entera de la omisión. Las dos cosas se miden sin corregir
+   nada a mano.
+2. **Replicar antes de enseñarlo.** Más contratos por longitud y el mismo contrato en varias
+   longitudes (`docs/SIGUIENTE.md`, punto 0). Después, corredor por API y pre-registro.
+3. **La calibración de jueces es un producto propio.** El patrón "caza lo falso, no ve lo que
+   falta" es el que deja pasar una revisión incompleta con buena nota.
 4. **El estimador de anclas baja.** Es investigación y no bloquea ninguna venta.
 
 ## Lo que hay que construir y hoy no existe
@@ -82,9 +96,12 @@ Lectura:
 
 ## Riesgos
 
-- **Techo persistente en los modelos punteros.** Si Opus tampoco falla en documentos muy largos
-  ni con obligaciones contradictorias, la auditoría vale para comparar agentes y para vigilar
+- **Que la curva no se replique.** Cada punto sale de tres contratos. Si con más contratos Opus
+  vuelve al techo en los muy largos, la auditoría vale para comparar agentes y vigilar
   regresiones, pero no para decirle al mejor agente qué se le escapa.
+- **Lectura por trozos.** Los subagentes leen el contrato en varias llamadas y alguno se para
+  antes de acabar. Con un corredor por API el documento entra entero y esa parte del efecto
+  puede cambiar.
 - **Realismo.** Un defecto plantado que no se parece a un error real no convence a un
   comprador. Lo cubren el filtro de realismo y la línea base humana.
 - **Sesgo de selección de los huecos.** Los elige la misma familia de modelos que luego

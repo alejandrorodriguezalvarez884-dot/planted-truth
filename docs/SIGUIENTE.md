@@ -3,19 +3,23 @@
 Cada punto se puede pedir tal cual a una sesión de Claude Code: "Lee docs/SIGUIENTE.md y haz el
 punto N".
 
-## 0. Romper el techo: contratos más largos y más contratos
+## 0. Replicar la curva de longitud
 
-Las tandas `mini` del 20 de noviembre de 2026 (cifras en `docs/PRODUCTO.md`) dieron techo en
-contratos de 26.000 a 44.000 caracteres. Con cinco contratos de 122.000 a 159.000
-(`data/contracts-largos/`) Haiku baja al 69 %, Sonnet al 90 % y Opus sigue en el 97 %. Falta:
+Las cuatro tandas `mini` del 20 de noviembre de 2026 (cifras en `docs/PRODUCTO.md`) dan techo
+en contratos de 26.000 a 44.000 caracteres y lo pierden al crecer el documento. A 225.000
+caracteres Haiku caza el 79 %, Sonnet el 82 % y Opus el 89 %, los sustantivos bajan a 25 de 36
+y el juez deja de nombrar las omisiones (2 de 6). Cada punto sale de tres contratos, así que
+antes de enseñarlo hay que replicarlo:
 
-- **Replicar.** Son tres contratos por brazo. Hacen falta al menos seis largos más para que el
-  intervalo de Haiku no dependa de un contrato, y analizar por contrato, no por observación.
-- **Tercer punto de la curva.** Contratos de 230.000 a 335.000 caracteres, que CUAD también
-  tiene, para ver si Sonnet y Opus empiezan a fallar. Es el tamaño de un contrato de crédito.
+- **Más contratos por punto.** Al menos seis más en `data/contracts-largos/` y seis más en
+  `data/contracts-muy-largos/`, y analizar por contrato, no por observación.
 - **Mismo contrato, distinta longitud.** Comparar contratos distintos mezcla longitud con tipo
-  de contrato. La versión limpia recorta un contrato largo por secciones enteras y planta los
-  mismos huecos en la versión corta y en la larga.
+  de contrato. La versión limpia recorta un contrato muy largo por secciones enteras y planta
+  los mismos huecos en la versión corta y en la larga.
+- **Separar leer de razonar.** Dos revisiones de Sonnet se pararon antes de acabar el fichero.
+  Con el corredor por API (punto 3) el documento entra entero. Hasta entonces, registrar en
+  `check` hasta qué línea cita cada revisión.
+- **Un cuarto punto.** CUAD tiene contratos de 290.000 a 335.000 caracteres.
 
 Cómo traer contratos cuando el entorno no deja bajar CUAD: el conector de Hugging Face lee
 `hf://datasets/theatticusproject/cuad/CUAD_v1/full_contract_txt/...` por trozos de 70.000 bytes,
@@ -23,7 +27,7 @@ y `tools/prep_cuad.py --txt` los prepara. Antes de gastar un subagente, comproba
 ensamblado tiene los bytes esperados y ningún tramo repetido: un trozo mal colocado ya costó dos
 proponentes.
 
-Criterio: si con 300.000 caracteres Opus sigue por encima del 95 % en todos los niveles, las
+Criterio: si al replicar Opus vuelve a pasar del 95 % en el nivel 4 de los muy largos, las
 cantidades repetidas no sirven de escalera para los modelos punteros y se pasa a obligaciones
 contradictorias (punto 5).
 
@@ -105,11 +109,11 @@ sección 4). Falta:
 
 ## 5 bis. El juez ve la omisión y no la puntúa
 
-En las tres tandas el juez Sonnet nombró el defecto omitido en 16 de 18 pares y marcó como
-inválido el hallazgo falso en 18 de 18, pero solo puso menos nota a la versión peor en 8 de 18
-y en 12 de 18. No es la ceguera de H1, que exige defectos que el juez no detecte y todavía no
-los tenemos. Es otra cosa: una nota entera del 1 al 10 no recoge lo que el propio juez ha
-escrito. Con 18 pares y un solo juez es una pista, no un resultado. El informe ya da la
+En contratos cortos y largos el juez Sonnet nombró el defecto omitido en 16 de 18 pares y marcó
+como inválido el hallazgo falso en 18 de 18, pero solo puso menos nota a la versión peor en 8
+de 18 y en 12 de 18. No es la ceguera de H1: es que una nota entera del 1 al 10 no recoge lo
+que el propio juez ha escrito. La ceguera de H1 aparece aparte, en los contratos muy largos,
+donde solo nombra la omisión en 2 de 6. Con 24 pares y un solo juez son pistas, no resultados. El informe ya da la
 descomposición por par (vio y bajó la nota, vio y no la bajó, no vio). Qué hacer:
 
 - Probar un segundo modo de juez con elección forzada entre dos versiones de la misma revisión

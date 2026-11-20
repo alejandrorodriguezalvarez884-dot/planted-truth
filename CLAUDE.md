@@ -89,8 +89,9 @@ No hagas commit de `work/` ni de `library/` (la biblioteca es lo que no debe pod
   de los jueces y el de los validadores: solo cambia el modelo. Hay tests que lo vigilan.
 - `data/contracts/`: contratos de CUAD (CC BY 4.0) con líneas cortas. Para añadir más:
   `tools/prep_cuad.py`. `data/contracts-largos/`: cinco contratos de 122.000 a 159.000
-  caracteres. Para usarlos, `--contracts data/contracts-largos --library library-largos`
-  delante de la orden (`plant`, `gaps`, `report`).
+  caracteres. `data/contracts-muy-largos/`: cuatro de 225.000 a 250.000. Para usarlos,
+  `--contracts data/contracts-largos --library library-largos` delante de la orden (`plant`,
+  `gaps`, `report`), o lo mismo con `muy-largos`.
 - `docs/PROTOCOLO.md`: hipótesis, diseño y criterios del experimento de lanzamiento.
   `docs/SIGUIENTE.md`: lo que falta, con prompts listos. `docs/PRODUCTO.md`: plan para
   convertir esto en un producto y lo que dicen los datos hasta ahora.
