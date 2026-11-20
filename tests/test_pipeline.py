@@ -341,7 +341,7 @@ def test_gap_jobs_and_validation_flow(tmp_path):
     assert len(vjobs) == 2 * sum(bool(c["items"]) for c in cands.values())
     job = json.load(open(vjobs[0]["prompt"].split("\n")[0].split(": ", 1)[1]))
     assert set(job) == {"contract_path", "items"}
-    assert all(set(it) == {"id", "passage", "value", "anchor"} for it in job["items"]), \
+    assert all(set(it) == {"id", "passage", "value", "new_value", "anchor"} for it in job["items"]), \
         "el validador no debe poder distinguir un señuelo de una propuesta"
     # validadores de pega: uno acepta todo, el otro solo las propuestas reales
     for v in gaps.VALIDATORS:

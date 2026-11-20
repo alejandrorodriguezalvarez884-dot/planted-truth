@@ -72,9 +72,9 @@ Solo biblioteca estándar de Python. Nada que instalar.
   (`docs/SIGUIENTE.md`).
 - Los contratos de CUAD son públicos y pueden estar memorizados. El experimento real usa
   contratos posteriores al corte de entrenamiento.
-- Los defectos formales dan techo con los modelos actuales, y los sustantivos de esta versión
-  (cantidades repetidas) también en contratos de este tamaño. Lo que falta para discriminar está
-  en `docs/SIGUIENTE.md`.
+- En los contratos cortos de `data/contracts/` hay techo: los tres modelos cazan casi todo. Con
+  los de `data/contracts-largos/` el modelo pequeño cae y los grandes no. Las cifras están en
+  `docs/PRODUCTO.md` y lo que falta en `docs/SIGUIENTE.md`.
 
 ## Datos
 

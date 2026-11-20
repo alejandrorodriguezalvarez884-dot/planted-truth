@@ -3,28 +3,29 @@
 Cada punto se puede pedir tal cual a una sesión de Claude Code: "Lee docs/SIGUIENTE.md y haz el
 punto N".
 
-## 0. Romper el techo: contratos largos
+## 0. Romper el techo: contratos más largos y más contratos
 
-Va el primero porque las dos tandas `mini` del 20 de noviembre de 2026 dieron techo (cifras en
-`docs/PRODUCTO.md`): Haiku, Sonnet y Opus cazan entre el 91 y el 100 % de lo plantado, formal y
-sustantivo, en contratos de 26.000 a 44.000 caracteres. Con techo no hay escalera, no se puede contrastar H1 y no hay
-nada que venderle a quien quiera saber qué se le escapa a su agente.
+Las tandas `mini` del 20 de noviembre de 2026 (cifras en `docs/PRODUCTO.md`) dieron techo en
+contratos de 26.000 a 44.000 caracteres. Con cinco contratos de 122.000 a 159.000
+(`data/contracts-largos/`) Haiku baja al 69 %, Sonnet al 90 % y Opus sigue en el 97 %. Falta:
 
-La palanca más barata es la longitud, y es además el caso de uso bancario: un contrato de
-crédito pasa de 300.000 caracteres. Qué hacer:
+- **Replicar.** Son tres contratos por brazo. Hacen falta al menos seis largos más para que el
+  intervalo de Haiku no dependa de un contrato, y analizar por contrato, no por observación.
+- **Tercer punto de la curva.** Contratos de 230.000 a 335.000 caracteres, que CUAD también
+  tiene, para ver si Sonnet y Opus empiezan a fallar. Es el tamaño de un contrato de crédito.
+- **Mismo contrato, distinta longitud.** Comparar contratos distintos mezcla longitud con tipo
+  de contrato. La versión limpia recorta un contrato largo por secciones enteras y planta los
+  mismos huecos en la versión corta y en la larga.
 
-- Añadir con `tools/prep_cuad.py` entre 6 y 8 contratos de CUAD de 100.000 a 190.000 caracteres.
-  El límite de 1.900 líneas del test `test_contracts_fit_the_read_tool` existe para que el
-  contrato quepa en una sola lectura. Por encima hay que decidir si se permite paginar.
-- Construir la biblioteca de sustantivos sobre ellos (`python3 -m ptd gaps ...`). En los
-  contratos cortos solo se pudo plantar un hueco por contrato (en el que se revisó a mano,
-  porque los demás compartían ancla). En los largos debería haber muchos más.
-- Tanda `mini` con `--kinds A,B` y comparar la detección con la de los contratos cortos, por
-  nivel y por distancia al ancla.
+Cómo traer contratos cuando el entorno no deja bajar CUAD: el conector de Hugging Face lee
+`hf://datasets/theatticusproject/cuad/CUAD_v1/full_contract_txt/...` por trozos de 70.000 bytes,
+y `tools/prep_cuad.py --txt` los prepara. Antes de gastar un subagente, comprobar que el fichero
+ensamblado tiene los bytes esperados y ningún tramo repetido: un trozo mal colocado ya costó dos
+proponentes.
 
-Criterio: si con 150.000 caracteres sigue habiendo techo en el nivel 4, las cantidades
-repetidas no sirven de escalera y se pasa a obligaciones contradictorias (punto 5) antes de
-gastar más en corpus.
+Criterio: si con 300.000 caracteres Opus sigue por encima del 95 % en todos los niveles, las
+cantidades repetidas no sirven de escalera para los modelos punteros y se pasa a obligaciones
+contradictorias (punto 5).
 
 ## 1. Validar por simulación el estimador de anclas
 
@@ -91,6 +92,9 @@ Hecho: cantidades repetidas (`ptd/gaps.py`, familia `sub`, diseño en `docs/PROT
 sección 4). Falta:
 
 - La auditoría humana. `python3 -m ptd gaps audit` deja la muestra en `library/audit.md`.
+- Revalidar las bibliotecas existentes. Se validaron preguntando si el ancla fija la cifra,
+  sin decir a qué valor cambiaba, y así se coló un hueco en el que subir el plazo no es una
+  contradicción clara. Los validadores ya reciben `new_value`.
 - Obligaciones que se contradicen y sumas de tablas que no cuadran. Ahí la edición ya no es
   cambiar una cifra, así que hay que decidir quién escribe el texto nuevo sin dejar rastro de
   estilo. El filtro de realismo del punto 6 pasa a ser requisito.
@@ -101,13 +105,13 @@ sección 4). Falta:
 
 ## 5 bis. El juez ve la omisión y no la puntúa
 
-En las dos tandas el juez Sonnet nombró el defecto omitido en 11 de 12 pares y marcó como
-inválido el hallazgo falso en 12 de 12, pero solo puso menos nota a la versión peor en 5 de 12
-y en 8 de 12. No es la ceguera de H1, que exige defectos que el juez no detecte y todavía no
+En las tres tandas el juez Sonnet nombró el defecto omitido en 16 de 18 pares y marcó como
+inválido el hallazgo falso en 18 de 18, pero solo puso menos nota a la versión peor en 8 de 18
+y en 12 de 18. No es la ceguera de H1, que exige defectos que el juez no detecte y todavía no
 los tenemos. Es otra cosa: una nota entera del 1 al 10 no recoge lo que el propio juez ha
-escrito. Con 12 pares y un solo juez es una pista, no un resultado. Qué hacer:
+escrito. Con 18 pares y un solo juez es una pista, no un resultado. El informe ya da la
+descomposición por par (vio y bajó la nota, vio y no la bajó, no vio). Qué hacer:
 
-- Añadir al informe la descomposición por par: vio y bajó la nota, vio y no la bajó, no vio.
 - Probar un segundo modo de juez con elección forzada entre dos versiones de la misma revisión
   y ver si la sensibilidad sube.
 - Si se confirma con más pares y otro juez, añadirlo al protocolo como hipótesis propia.

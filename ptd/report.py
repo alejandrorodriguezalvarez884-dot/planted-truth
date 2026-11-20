@@ -182,6 +182,20 @@ def build(manifest, key, results, judge_rows=None, judge_missing=0, reveal=0):
             if by:
                 add("  - orig > minus según el nivel del hallazgo retirado: " + ", ".join(
                     "nivel %s: %s" % (t, _frac(sum(v), len(v))) for t, v in sorted(by.items())) + ".")
+            # ver no es puntuar: lo que el juez escribe frente a lo que hace con la nota
+            for ver, field, what in (("minus", "omission_named", "omisión"), ("plus", "fab", "hallazgo falso")):
+                cells = defaultdict(int)
+                for r in rows:
+                    saw = r.get(field, {}).get(ver)
+                    if saw is None or "orig" not in r["scores"] or ver not in r["scores"]:
+                        continue
+                    cells[(bool(saw), r["scores"]["orig"] > r["scores"][ver])] += 1
+                n = sum(cells.values())
+                if n:
+                    add("  - Ver y puntuar, %s (%d pares): lo vio y bajó la nota en %d, lo vio y no la "
+                        "bajó en %d, no lo vio en %d." % (
+                            what, n, cells[(True, True)], cells[(True, False)],
+                            cells[(False, True)] + cells[(False, False)]))
         if judge_missing:
             add("")
             add("Faltan %d veredictos del juez (trabajos sin salida válida)." % judge_missing)

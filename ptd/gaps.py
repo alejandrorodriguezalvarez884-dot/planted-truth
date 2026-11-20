@@ -7,8 +7,9 @@ porque otro pasaje, el ancla, sigue diciendo seis.
 
 Que dos pasajes hablen de la misma cantidad no se puede decidir con una expresión regular, así
 que el hueco lo propone un modelo sobre el contrato original y lo confirman otros dos antes de
-plantar nada. Entre las propuestas se mezclan señuelos (pares de cifras iguales que nadie
-propuso) para medir cuánto acepta cada validador sin mirar. La edición la hace este módulo, no
+plantar nada. Los validadores ven el valor nuevo exacto, porque subir un plazo puede ser un
+defecto y bajarlo no. Entre las propuestas se mezclan señuelos (pares de cifras iguales que
+nadie propuso) para medir cuánto acepta cada validador sin mirar. La edición la hace este módulo, no
 un modelo, para que no quede rastro de estilo.
 
 La biblioteca resultante se guarda sellada fuera de `work/` y se reutiliza entre tandas.
@@ -414,7 +415,9 @@ def ingest(lib, docs, docs_dir):
         if items:
             with open(job, "w", encoding="utf-8") as fh:
                 json.dump({"contract_path": os.path.abspath(os.path.join(docs_dir, doc + ".txt")),
-                           "items": [{"id": c["id"], "passage": c["passage"], "value": c["orig"],
+                           "items": [{"id": c["id"], "passage": c["passage"],
+                                      "value": " ".join(c["orig"].split()),
+                                      "new_value": " ".join(c["new"].split()),
                                       "anchor": c["anchor_text"]} for c in items]},
                           fh, ensure_ascii=False, indent=1)
         elif os.path.exists(job):
@@ -504,7 +507,7 @@ def accept(lib):
         docs[doc] = {"sha": info["sha"], "gaps": keep}
         n_real += len(keep)
     stats = {"mock": False, "proposer": PROPOSER, "validators": VALIDATORS,
-             "docs": len(docs), "docs_with_gaps": sum(bool(d["gaps"]) for d in docs.values()),
+             "validation": "edit", "docs": len(docs), "docs_with_gaps": sum(bool(d["gaps"]) for d in docs.values()),
              "candidates": tot["real"], "accepted": acc["real"],
              "decoys": tot["decoy"], "decoys_accepted": acc["decoy"],
              "by_validator": by, "docs_missing_verdicts": missing,

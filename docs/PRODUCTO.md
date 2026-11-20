@@ -22,40 +22,54 @@ banco de pruebas, que es lo que se publica para que lleguen los clientes.
 | 2. Tres pilotos de pago | Auditoría hecha a mano con el motor y línea base humana | Al menos un cliente paga y pide repetir |
 | 3. Producto | Monitorización, panel, rotación de la biblioteca de defectos | Renovaciones |
 
-## Dónde estamos: la fase 0 no se ha superado
+## Dónde estamos: la fase 0 se supera a medias
 
-Dos tandas reales el 20 de noviembre de 2026, con Haiku, Sonnet y Opus como revisores y Sonnet
+Tres tandas reales el 20 de noviembre de 2026, con Haiku, Sonnet y Opus como revisores y Sonnet
 como juez. Los informes están en `results/`.
 
-| Tanda | Contratos | Plantados cazados | Falsas alarmas | Qué añade |
-|---|---|---|---|---|
-| `20261120-1810-mini` | 3 | 20/21 cada revisor | 0/9 cada uno | Solo defectos formales |
-| `20261120-1830-mini` | 3, dos variantes | Haiku 31/34, Sonnet 33/34, Opus 34/34 | 0/18 cada uno | Sustantivos: 17/18 cazados |
+| Tanda | Contratos | Haiku | Sonnet | Opus | Falsas alarmas |
+|---|---|---|---|---|---|
+| `20261120-1810-mini` | 3 cortos, solo formales | 20/21 | 20/21 | 20/21 | 0/27 |
+| `20261120-1830-mini` | 3 cortos, con sustantivos | 31/34 | 33/34 | 34/34 | 0/54 |
+| `20261120-1851-mini` | 3 largos, con sustantivos | 20/29 | 26/29 | 28/29 | 1/51 |
+
+Los cortos tienen de 26.000 a 44.000 caracteres y los largos de 122.000 a 159.000.
 
 Lectura:
 
-- **Hay techo.** Los tres modelos cazan casi todo en contratos de 26.000 a 44.000 caracteres,
-  incluidas las cantidades que contradicen a un pasaje situado a más de 4.000 caracteres (en
-  dos de los tres huecos, a más de 10.000). El criterio de parada del protocolo es un 95 % o
-  más en todos los niveles: Sonnet y Opus lo cumplen y Haiku se queda en el 91 %.
-- **El orden de los modelos es el esperado y no significa nada todavía.** Los intervalos se
-  solapan casi enteros.
-- **La muestra de sustantivos es mínima.** Son tres huecos distintos, cada uno en dos variantes.
-  La biblioteca tiene 11 huecos validados en 4 contratos, pero solo se pudo plantar uno por
-  contrato. En el que se revisó a mano, la causa es que varios huecos comparten ancla.
-- **La validación de huecos discrimina.** Los dos validadores aceptaron 11 de 11 propuestas y 0
-  de 17 señuelos. Falta la auditoría humana.
-- **El juez ve y no puntúa.** Nombró la omisión en 11 de 12 pares y cazó el hallazgo falso en
-  12 de 12, pero la nota solo bajó en 5 de 12 y en 8 de 12. Es una pista con 12 pares y un juez.
+- **En contratos cortos hay techo.** Los tres modelos cazan entre el 91 y el 100 % de lo
+  plantado, formal y sustantivo.
+- **La longitud lo rompe para el modelo pequeño.** Haiku pasa del 93 % (51/55) al 69 % (20/29),
+  p = 0,009 en un test exacto. Sonnet baja del 96 al 90 % y Opus se queda en el 97 %; ninguna
+  de las dos diferencias se distingue del azar. La d′ ordena a los tres: 1,9, 3,1 y 3,6.
+- **Aviso sobre ese test.** Trata las observaciones como independientes y no lo son: salen de
+  tres contratos por brazo, y los contratos largos son otros contratos, no los cortos alargados.
+  Es una señal fuerte para decidir el siguiente experimento, no un resultado publicable.
+- **Lo que Haiku pierde con la longitud son sobre todo defectos formales** (14/20 frente a
+  20/20 de Opus). En los sustantivos, quitando un hueco discutible, Sonnet y Opus cazan 7 de 7
+  y Haiku 6 de 7.
+- **Un hueco de validez dudosa.** En un contrato, "al menos dos semanas antes" pasó a "tres
+  semanas" frente a un plazo de producción de catorce días. Subir ese plazo no es una
+  contradicción clara. Fue el único sustantivo que se les escapó a Sonnet y a Opus, y solo en
+  una de las dos variantes. Los validadores juzgaban el vínculo en abstracto; desde ahora ven
+  el valor nuevo exacto.
+- **La validación de huecos discrimina.** En los cortos, 11 de 11 propuestas y 0 de 17
+  señuelos. En los largos, 13 de 14 propuestas y 0 de 9 señuelos. Falta la auditoría humana.
+- **El juez ve y no puntúa, tres tandas seguidas.** Nombró la omisión en 16 de 18 pares y cazó
+  el hallazgo falso en 18 de 18, pero la nota solo bajó en 8 de 18 y en 12 de 18. El informe
+  ya separa ver de puntuar par a par.
 
 ## Qué cambia en el plan
 
-1. **Antes de nada, romper el techo** con contratos largos (`docs/SIGUIENTE.md`, punto 0). Sin
-   un estímulo en el que los agentes fallen de forma medible, el producto de auditoría no
-   tiene nada que enseñar.
-2. **El producto de calibración de jueces sube de prioridad.** Es la única medida que ya
-   muerde con el material actual, y no depende de que los revisores fallen.
-3. **El estimador de anclas baja.** Es investigación y no bloquea ninguna venta.
+1. **El argumento de venta de la auditoría ya tiene un dato**: sobre el mismo estímulo, un
+   agente caza el 69 % y otro el 97 %, sin que nadie corrija a mano. Hay que replicarlo con más
+   contratos largos antes de enseñarlo.
+2. **Para los modelos punteros sigue habiendo techo.** Los siguientes pasos son documentos de
+   250.000 caracteres o más, que es el tamaño de un contrato de crédito, y familias que no sean
+   cantidades: obligaciones contradictorias y tablas que no cuadran.
+3. **El producto de calibración de jueces sube de prioridad.** La pista se repite en las tres
+   tandas y no depende de que los revisores fallen.
+4. **El estimador de anclas baja.** Es investigación y no bloquea ninguna venta.
 
 ## Lo que hay que construir y hoy no existe
 
@@ -68,8 +82,9 @@ Lectura:
 
 ## Riesgos
 
-- **Techo persistente.** Si tampoco hay fallos en documentos largos ni con obligaciones
-  contradictorias, la tesis "tu agente no ve" cae para esta tarea y queda la de independencia.
+- **Techo persistente en los modelos punteros.** Si Opus tampoco falla en documentos muy largos
+  ni con obligaciones contradictorias, la auditoría vale para comparar agentes y para vigilar
+  regresiones, pero no para decirle al mejor agente qué se le escapa.
 - **Realismo.** Un defecto plantado que no se parece a un error real no convence a un
   comprador. Lo cubren el filtro de realismo y la línea base humana.
 - **Sesgo de selección de los huecos.** Los elige la misma familia de modelos que luego
