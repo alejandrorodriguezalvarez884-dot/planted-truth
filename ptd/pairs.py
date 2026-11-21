@@ -64,7 +64,7 @@ def jid(seed, *parts):
     return "J" + hashlib.sha1(("|".join([str(seed)] + [str(p) for p in parts])).encode()).hexdigest()[:6].upper()
 
 
-def build_pairs(work, key, results, seed, max_base=6, versions=("orig", "minus", "plus")):
+def build_pairs(work, key, results, seed, max_base=6, versions=("orig", "minus", "plus"), cap=12):
     """Crea los trabajos del juez. Devuelve (lista_de_jids, mapa_sellado)."""
     rng = random.Random("pairs|%s" % seed)
     cands = {}
@@ -90,7 +90,7 @@ def build_pairs(work, key, results, seed, max_base=6, versions=("orig", "minus",
         with open(os.path.join(work, "variants", vid + ".txt"), encoding="utf-8") as fh:
             vtext = fh.read()
         slots = {s["slot"]: s for s in key[vid]["slots"]}
-        findings, _ = load_findings(os.path.join(work, "reviews", agent, vid + ".json"))
+        findings, _ = load_findings(os.path.join(work, "reviews", agent, vid + ".json"), cap)
         rec = results["reviews"][agent][vid]
         top = max(slots[s]["tier"] for s in hit)
         ablate = rng.choice(sorted(s for s in hit if slots[s]["tier"] == top))

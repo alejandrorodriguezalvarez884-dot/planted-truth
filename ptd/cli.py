@@ -1,6 +1,6 @@
 """CLI: python3 -m ptd <orden>
 
-Órdenes: plant, jobs, check, score, pairs, report, mock, demo, census, gaps, pool.
+Órdenes: plant, jobs, check, score, pairs, report, mock, demo, census, gaps, pool, recap, compare.
 Ninguna imprime la verdad plantada salvo `report --reveal N`.
 """
 import argparse
@@ -155,7 +155,7 @@ def cmd_check(a):
 
 def _score(work, m):
     key = _key(work)["variants"]
-    results = score.score_run(work, key, m["reviewers"])
+    results = score.score_run(work, key, m["reviewers"], m.get("max_findings", score.MAX_FINDINGS))
     seal(results, _p(work, "sealed", "score.bin"))
     return key, results
 
@@ -179,7 +179,8 @@ def cmd_pairs(a):
     shutil.rmtree(_p(a.work, "judge", "in"), ignore_errors=True)
     jids, sealed = pairs_mod.build_pairs(
         a.work, key, results, seed, max_base=a.max_base or m["max_base"],
-        versions=(a.versions.split(",") if a.versions else m["versions"]))
+        versions=(a.versions.split(",") if a.versions else m["versions"]),
+        cap=m.get("max_findings", score.MAX_FINDINGS))
     seal(sealed, _p(a.work, "sealed", "pairs.bin"))
     m["judge_jobs"] = jids
     _save_manifest(a.work, m)
@@ -276,6 +277,56 @@ def _gap_stats(st):
     if st["docs_missing_verdicts"]:
         print("Faltan veredictos de %d contratos: python3 -m ptd gaps jobs validate --pending" %
               st["docs_missing_verdicts"])
+
+
+def cmd_recap(a):
+    """La misma tanda, mismas variantes y misma clave, con otro instrumento de revisión."""
+    src = _manifest(a.source)
+    if os.path.exists(_p(a.work, "manifest.json")) and not a.force:
+        sys.exit("Ya hay una tanda en '%s'. Usa --force para sustituirla." % a.work)
+    if os.path.isdir(a.work):
+        shutil.rmtree(a.work)
+    want = set(a.variants.split(",")) if a.variants else {v["id"] for v in src["variants"]}
+    sealed = _key(a.source)
+    keep = {v: info for v, info in sealed["variants"].items() if v in want}
+    if not keep:
+        sys.exit("Ninguna de esas variantes está en '%s'." % a.source)
+    os.makedirs(_p(a.work, "variants"), exist_ok=True)
+    mv = []
+    for v in src["variants"]:
+        if v["id"] in keep:
+            path = "%s/variants/%s.txt" % (a.work, v["id"])
+            shutil.copyfile(v["path"], path)
+            mv.append(dict(v, path=path))
+    reviewers = a.reviewers.split(",")
+    for agent in reviewers:
+        os.makedirs(_p(a.work, "reviews", agent), exist_ok=True)
+    for j in src["judges"]:
+        os.makedirs(_p(a.work, "judge", "out", j), exist_ok=True)
+    os.makedirs(_p(a.work, "judge", "in"), exist_ok=True)
+    seal({"seed": sealed["seed"], "variants": keep}, _p(a.work, "sealed", "key.bin"))
+    m = dict(src, run_id="%s-tope%d" % (src["run_id"], a.max_findings), variants=mv, reviewers=reviewers,
+             max_findings=a.max_findings, recap_of=src["run_id"])
+    m.pop("judge_jobs", None)
+    _save_manifest(a.work, m)
+    print("Tanda %s: %d variantes de %s, tope de %d hallazgos, revisores %s." % (
+        m["run_id"], len(mv), src["run_id"], a.max_findings, ", ".join(reviewers)))
+    print("Trabajos de revisión: %d. Siguiente: python3 -m ptd --work %s jobs reviews" % (
+        len(mv) * len(reviewers), a.work))
+
+
+def cmd_compare(a):
+    for w in a.base + a.other:
+        _score(w, _manifest(w))
+    dropped = set()
+    for lib in a.libraries or []:
+        dropped |= gaps_mod.audit_dropped(lib)
+    text = pool.compare(a.base, a.other, dropped)
+    if a.out:
+        with open(a.out, "w", encoding="utf-8") as fh:
+            fh.write(text)
+        print("(guardado en %s)\n" % a.out, file=sys.stderr)
+    print(text)
 
 
 def cmd_pool(a):
@@ -403,6 +454,21 @@ def main(argv=None):
     s.add_argument("--out", help="guarda el resultado en este fichero")
     s.add_argument("--libraries", nargs="*", help="bibliotecas auditadas: sus huecos retirados no cuentan")
     s.set_defaults(fn=cmd_pool)
+
+    s = sub.add_parser("recap", help="repite una tanda con otro instrumento sobre las mismas variantes")
+    s.add_argument("--from", dest="source", required=True, help="carpeta de la tanda original")
+    s.add_argument("--variants", help="ids de variante separados por comas (por defecto, todas)")
+    s.add_argument("--reviewers", default="revisor30-haiku,revisor30-sonnet,revisor30-opus")
+    s.add_argument("--max-findings", type=int, default=30)
+    s.add_argument("--force", action="store_true")
+    s.set_defaults(fn=cmd_recap)
+
+    s = sub.add_parser("compare", help="mismas variantes con dos instrumentos, emparejadas")
+    s.add_argument("--base", nargs="+", required=True, help="tandas originales")
+    s.add_argument("--other", nargs="+", required=True, help="tandas repetidas con recap")
+    s.add_argument("--libraries", nargs="*")
+    s.add_argument("--out")
+    s.set_defaults(fn=cmd_compare)
 
     s = sub.add_parser("gaps", help="biblioteca de huecos sustantivos: proponer, validar, aceptar")
     g = s.add_subparsers(dest="action", required=True)

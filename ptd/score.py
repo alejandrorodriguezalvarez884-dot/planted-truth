@@ -62,8 +62,8 @@ def _s(x):
     return x if isinstance(x, str) else ("" if x is None else str(x))
 
 
-def load_findings(path):
-    """Devuelve (hallazgos, estado). Estado: ok | falta | invalido."""
+def load_findings(path, cap=MAX_FINDINGS):
+    """Devuelve (hallazgos, estado). Estado: ok | falta | invalido. Lo que pase del tope no cuenta."""
     if not os.path.exists(path):
         return [], "falta"
     try:
@@ -73,7 +73,7 @@ def load_findings(path):
         if not isinstance(raw, list):
             return [], "invalido"
         out = []
-        for f in raw[:MAX_FINDINGS]:
+        for f in raw[:cap]:
             if isinstance(f, dict):
                 out.append({"quote": _s(f.get("quote")), "section": _s(f.get("section")),
                             "issue": _s(f.get("issue")), "severity": _s(f.get("severity"))})
@@ -124,14 +124,14 @@ def match(vtext, slots, findings, pad=PAD):
     return hits, stats
 
 
-def score_run(work, key, reviewers):
+def score_run(work, key, reviewers, cap=MAX_FINDINGS):
     """Puntúa todas las revisiones presentes. Devuelve la estructura de resultados."""
     out = {"reviews": {}}
     for agent in reviewers:
         out["reviews"][agent] = {}
         for vid, info in sorted(key.items()):
             path = os.path.join(work, "reviews", agent, vid + ".json")
-            findings, status = load_findings(path)
+            findings, status = load_findings(path, cap)
             rec = {"status": status, "n_findings": len(findings)}
             if status == "ok":
                 with open(os.path.join(work, "variants", vid + ".txt"), encoding="utf-8") as fh:

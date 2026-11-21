@@ -54,10 +54,24 @@ def load(works, audit_dropped=()):
             if (o["vid"], o["slot"]) in bad:
                 n_audit += 1
                 continue
-            o = dict(o, run=m["run_id"], chars=chars[o["vid"]], pos=pos[(o["vid"], o["slot"])])
+            rec = results["reviews"][o["agent"]][o["vid"]]
+            o = dict(o, run=m["run_id"], chars=chars[o["vid"]], pos=pos[(o["vid"], o["slot"])],
+                     nf=rec["n_findings"], extra=rec["unmatched"])
             obs.append(o)
             docs[o["doc"]] = {"chars": o["chars"], "arm": arm_of(o["chars"]), "run": m["run_id"]}
     return obs, docs, dropped, n_audit
+
+
+MODELS = ["haiku", "sonnet", "opus"]
+
+
+def _model(agent):
+    return agent.rsplit("-", 1)[-1]
+
+
+def _model_rank(agent):
+    m = _model(agent)
+    return (MODELS.index(m) if m in MODELS else len(MODELS), agent)
 
 
 def _rate(sel):
@@ -85,8 +99,8 @@ def _fmt(k, n):
 
 def build(works, audit_dropped=()):
     obs, docs, dropped, n_audit = load(works, audit_dropped)
-    agents = sorted({o["agent"] for o in obs}, key=["revisor-haiku", "revisor-sonnet", "revisor-opus"].index)
-    short = [a.replace("revisor-", "") for a in agents]
+    agents = sorted({o["agent"] for o in obs}, key=_model_rank)
+    short = [_model(a) for a in agents]
     planted = [o for o in obs if o["planted"]]
     L = ["# Análisis conjunto por contrato", "",
          "%d tandas, %d contratos, %d observaciones sobre defectos plantados. Solo variantes que "
@@ -155,7 +169,95 @@ def build(works, audit_dropped=()):
         L.append("- %s: del %d al %d %% según el contrato, mediana %d %%." % (
             s, round(100 * v[0]), round(100 * v[-1]), round(100 * v[len(v) // 2])))
     L.append("")
+    # el tope: si la revisión ya lleva 12 hallazgos, un defecto plantado puede quedarse fuera
+    # no porque no se viera sino porque no cabía
+    from .score import MAX_FINDINGS
+    L += ["## 6. El tope de %d hallazgos" % MAX_FINDINGS, "",
+          "Una revisión que llega al tope pudo ver un defecto y dejarlo fuera por falta de sitio.", "",
+          "| Revisor | Revisiones en el tope | Detección en el tope | Detección por debajo | "
+          "Hallazgos fuera de los huecos, media |", "|---|---|---|---|---|"]
+    for a, sh in zip(agents, short):
+        revs = {}
+        for o in obs:
+            if o["agent"] == a:
+                revs[(o["run"], o["vid"])] = (o["nf"], o["extra"])
+        at = {k for k, (nf, _) in revs.items() if nf >= MAX_FINDINGS}
+        sel = [o for o in planted if o["agent"] == a]
+        L.append("| %s | %d/%d | %s | %s | %.1f |" % (
+            sh, len(at), len(revs), _fmt(*_rate([o for o in sel if (o["run"], o["vid"]) in at])),
+            _fmt(*_rate([o for o in sel if (o["run"], o["vid"]) not in at])),
+            sum(e for _, e in revs.values()) / max(1, len(revs))))
+    L.append("")
+    L += ["Por contrato, hallazgos por revisión (media de los %d revisores) y sustantivos cazados:" % len(agents), "",
+          "| Contrato | Hallazgos | Fuera de los huecos | Sustantivos |", "|---|---|---|---|"]
+    for doc, info in sorted(docs.items(), key=lambda kv: kv[1]["chars"]):
+        revs = {}
+        for o in obs:
+            if o["doc"] == doc:
+                revs[(o["agent"], o["vid"])] = (o["nf"], o["extra"])
+        L.append("| `%s` | %.1f | %.1f | %s |" % (
+            doc[:28], sum(n for n, _ in revs.values()) / len(revs), sum(e for _, e in revs.values()) / len(revs),
+            _fmt(*_rate([o for o in planted if o["doc"] == doc and o["family"] == "sub"]))))
+    L.append("")
+
     fa = [o for o in obs if not o["planted"]]
     L += ["Falsas alarmas en controles: %s." % ", ".join(
         "%s %s" % (s, _fmt(*_rate([o for o in fa if o["agent"] == a]))) for a, s in zip(agents, short)), ""]
+    return "\n".join(L) + "\n"
+
+
+def compare(base, other, audit_dropped=()):
+    """Las mismas variantes y los mismos huecos revisados con dos instrumentos, emparejados."""
+    b_obs = load(base, audit_dropped)[0]
+    o_obs = load(other, audit_dropped)[0]
+    vids = {o["vid"] for o in o_obs}
+    bk = {(o["vid"], o["slot"], _model(o["agent"])): o for o in b_obs if o["vid"] in vids}
+    ok = {(o["vid"], o["slot"], _model(o["agent"])): o for o in o_obs}
+    keys = sorted(set(bk) & set(ok))
+    models = [m for m in MODELS if any(k[2] == m for k in keys)]
+    docs = sorted({bk[k]["doc"] for k in keys})
+    L = ["# Mismas variantes, dos instrumentos", "",
+         "%d variantes de %d contratos. Cada defecto plantado se compara consigo mismo: misma "
+         "variante, mismo hueco, mismo modelo. Solo cambia el instrumento de revisión." % (
+             len({k[0] for k in keys}), len(docs)), ""]
+
+    def table(title, pred):
+        L.extend(["## " + title, "", "| Modelo | Original | Repetida | Solo en la original | Solo en la repetida |",
+                  "|---|---|---|---|---|"])
+        for m in models:
+            sel = [k for k in keys if k[2] == m and pred(bk[k])]
+            b = sum(bk[k]["flagged"] for k in sel)
+            o = sum(ok[k]["flagged"] for k in sel)
+            lost = sum(bk[k]["flagged"] and not ok[k]["flagged"] for k in sel)
+            won = sum(ok[k]["flagged"] and not bk[k]["flagged"] for k in sel)
+            L.append("| %s | %s | %s | %d | %d |" % (m, _fmt(b, len(sel)), _fmt(o, len(sel)), lost, won))
+        L.append("")
+
+    table("Defectos plantados", lambda o: o["planted"])
+    table("Solo sustantivos", lambda o: o["planted"] and o["family"] == "sub")
+    table("Solo formales", lambda o: o["planted"] and o["family"] != "sub")
+    table("Controles sin editar (falsas alarmas)", lambda o: not o["planted"])
+
+    L += ["## Por contrato, defectos plantados", "",
+          "| Contrato | " + " | ".join("%s orig. | %s rep." % (m, m) for m in models) + " |",
+          "|---|" + "---|---|" * len(models)]
+    for d in docs:
+        cells = []
+        for m in models:
+            sel = [k for k in keys if k[2] == m and bk[k]["doc"] == d and bk[k]["planted"]]
+            cells += [_fmt(sum(bk[k]["flagged"] for k in sel), len(sel)),
+                      _fmt(sum(ok[k]["flagged"] for k in sel), len(sel))]
+        L.append("| `%s` | %s |" % (d[:28], " | ".join(cells)))
+    L.append("")
+
+    L += ["## Cuánto escriben", "", "| Modelo | Hallazgos por revisión, original | Repetida | Fuera de los huecos, original | Repetida |",
+          "|---|---|---|---|---|"]
+    for m in models:
+        rb = {(o["vid"]): (o["nf"], o["extra"]) for o in b_obs if o["vid"] in vids and _model(o["agent"]) == m}
+        ro = {(o["vid"]): (o["nf"], o["extra"]) for o in o_obs if _model(o["agent"]) == m}
+        common = sorted(set(rb) & set(ro))
+        if common:
+            avg = lambda r, i: sum(r[v][i] for v in common) / len(common)
+            L.append("| %s | %.1f | %.1f | %.1f | %.1f |" % (m, avg(rb, 0), avg(ro, 0), avg(rb, 1), avg(ro, 1)))
+    L.append("")
     return "\n".join(L) + "\n"

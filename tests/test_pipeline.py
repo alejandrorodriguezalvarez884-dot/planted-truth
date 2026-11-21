@@ -424,3 +424,35 @@ def test_audit_removes_what_the_auditor_rejects(tmp_path):
     assert removed > 0 and len(pool.load([work], dropped)[0]) == len(all_obs) - removed
     body = open(os.path.join(ROOT, ".claude", "agents", "auditor.md"), encoding="utf-8").read()
     assert "model: fable" in body and "new_value" in body
+
+
+def test_reviewers_with_a_higher_cap_differ_only_in_the_cap():
+    for m in ("haiku", "sonnet", "opus"):
+        a = _body(os.path.join(ROOT, ".claude", "agents", "revisor-%s.md" % m))
+        b = _body(os.path.join(ROOT, ".claude", "agents", "revisor30-%s.md" % m))
+        assert a.replace("At most 12 findings", "At most 30 findings") == b != a
+        head = open(os.path.join(ROOT, ".claude", "agents", "revisor30-%s.md" % m), encoding="utf-8").read().split("---", 2)[1]
+        assert "model: %s" % m in head and "omitClaudeMd: true" in head and "tools: Read, Write" in head
+        assert "maxTurns: 12" in head, "todo lo demás igual que el revisor original"
+
+
+def test_recap_and_compare(tmp_path):
+    work, work30 = str(tmp_path / "work"), str(tmp_path / "work30")
+    with contextlib.redirect_stdout(io.StringIO()) as out:
+        cli.main(["--work", work, "--contracts", DOCS, "plant", "--preset", "mini", "--seed", "5", "--no-sub"])
+        cli.main(["--work", work, "mock", "reviews"])
+        cli.main(["--work", work, "score"])
+        vids = sorted(unseal(os.path.join(work, "sealed", "key.bin"))["variants"])
+        cli.main(["--work", work30, "recap", "--from", work, "--variants", ",".join(vids[:2])])
+        m = json.load(open(os.path.join(work30, "manifest.json")))
+        assert m["max_findings"] == 30 and len(m["variants"]) == 2
+        assert m["reviewers"] == ["revisor30-haiku", "revisor30-sonnet", "revisor30-opus"]
+        for v in m["variants"]:
+            assert open(v["path"]).read() == open(os.path.join(work, "variants", v["id"] + ".txt")).read()
+        cli.main(["--work", work30, "mock", "reviews"])
+        cli.main(["--work", work30, "compare", "--base", work, "--other", work30])
+    text = out.getvalue()
+    assert "Mismas variantes, dos instrumentos" in text and "2 variantes de 2 contratos" in text
+    # el tope se aplica al puntuar: con tope 1 solo cuenta el primer hallazgo
+    path = os.path.join(work30, "reviews", "revisor30-opus", vids[0] + ".json")
+    assert len(score.load_findings(path, 1)[0]) <= 1 <= len(score.load_findings(path, 30)[0])
