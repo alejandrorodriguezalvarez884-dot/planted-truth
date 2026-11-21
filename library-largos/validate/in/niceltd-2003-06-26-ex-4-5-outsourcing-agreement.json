@@ -1,0 +1,40 @@
+{
+ "contract_path": "/home/user/planted-truth/data/contracts-largos/niceltd-2003-06-26-ex-4-5-outsourcing-agreement.txt",
+ "items": [
+  {
+   "id": "GBAA58C9",
+   "passage": "on the Effective Date and extend for three (3) years thereafter (\"INITIAL TERM\"), with an automatic renewal",
+   "value": "three (3)",
+   "new_value": "four (4)",
+   "anchor": "Contractor will give NICE written notice, within three (3) Business Days of receiving written notice of such"
+  },
+  {
+   "id": "GDF8928B",
+   "passage": "termination to NICE of not less than six (6) months. 16.4. Either party shall be entitled to",
+   "value": "six (6)",
+   "new_value": "seven (7)",
+   "anchor": "for use in Products for up to six (6) months on a rolling basis, as detailed in"
+  },
+  {
+   "id": "GA1F0BE2",
+   "passage": "ii) 104% of the cost in APPENDIX C of all inventory of Permitted Components in",
+   "value": "104%",
+   "new_value": "120%",
+   "anchor": "including a surcharge of 4%. In calculating and determining the inventory falling within the"
+  },
+  {
+   "id": "G0CFC52B",
+   "passage": "NICE in writing, in reasonable detail, within three (3) Business Days of Contractor becoming aware of such",
+   "value": "three (3)",
+   "new_value": "four (4)",
+   "anchor": "NICE for Change Orders during the first three (3) months of production. 3.6. RESCHEDULING OF RELEASED ORDERS."
+  },
+  {
+   "id": "G28837B1",
+   "passage": "PO's will be issued at least two (2) weeks prior to the designated Due Date",
+   "value": "two (2)",
+   "new_value": "three (3)",
+   "anchor": "completion of testing, which shall always be fourteen (14) Days from receipt of the PO"
+  }
+ ]
+}

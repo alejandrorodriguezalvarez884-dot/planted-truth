@@ -1,0 +1,75 @@
+{
+ "contract_path": "/home/user/planted-truth/data/contracts-muy-largos/upjohninc-2020-01-21-ex-2-6-manufacturing-supply.txt",
+ "items": [
+  {
+   "id": "GA02D5E5",
+   "passage": "Conversion Cost Markup\" means, for a Product for any Fiscal Year, ten percent (10%) of the product of (A) Manufacturer's Standard Conversion Cost",
+   "value": "ten percent (10%)",
+   "new_value": "twelve percent (12%)",
+   "anchor": "the Price of each Product reflects one hundred percent (100%) of Manufacturer's Standard Product Materials Cost plus one hundred and ten percent (110%"
+  },
+  {
+   "id": "GF20C84A",
+   "passage": "Agreement has not been in effect for twelve (12) months, then the amounts paid or payable by",
+   "value": "twelve (12)",
+   "new_value": "fifteen (15)",
+   "anchor": "by Customer to Manufacturer not less than twelve (12) months prior to the expiration of the Initial"
+  },
+  {
+   "id": "G0336277",
+   "passage": "promptly after the termination or expiration of this Agreement but in no event more than ninety (90) days following the effective date of such termination",
+   "value": "ninety (90)",
+   "new_value": "one hundred twenty (120)",
+   "anchor": "to the extent Technical Support has been requested prior to, or within ninety (90) days following, the effective date of termination or expiration"
+  },
+  {
+   "id": "GA2A454D",
+   "passage": "Conversion Cost Adjustment Fiscal Year to reflect one hundred and ten percent (110%) of the increase or decrease in Facility Conversion Costs",
+   "value": "one hundred and ten percent (110%)",
+   "new_value": "one hundred twenty percent (120%)",
+   "anchor": "plus one hundred and ten percent (110%) of Manufacturer's Standard Conversion Cost of such Product. The Price for each Product will be set forth"
+  },
+  {
+   "id": "GC64E489",
+   "passage": "(b) may be extended for up to three (3) additional periods of twelve (12) months (each, an",
+   "value": "three (3)",
+   "new_value": "four (4)",
+   "anchor": "Order for such Product no later than three (3) months prior to the required delivery date. (e)"
+  },
+  {
+   "id": "G498351C",
+   "passage": "owed by Manufacturer to Customer shall be one hundred and ten percent (110%) of Manufacturer's Conversion Cost, reduced by a 20% allowance",
+   "value": "one hundred and ten percent (110%)",
+   "new_value": "one hundred twenty percent (120%)",
+   "anchor": "the Price of each Product reflects one hundred percent (100%) of Manufacturer's Standard Product Materials Cost plus one hundred and ten percent (110%"
+  },
+  {
+   "id": "G9F16CEA",
+   "passage": "the portion of such Forecast covering the first three (3) calendar months reflected therein (the \"Binding Forecast Period\") shall be binding",
+   "value": "three (3)",
+   "new_value": "four (4)",
+   "anchor": "meet the Firm Order applicable at such time plus the amount of applicable Product forecasted to be ordered in months four (4) through six (6"
+  },
+  {
+   "id": "G6067F0A",
+   "passage": "on the use of each during the twelve (12) -month period immediately preceding such Triggering Event (or",
+   "value": "twelve (12)",
+   "new_value": "fifteen (15)",
+   "anchor": "following the Effective Date, and for any twelve (12) month period thereafter during the Term, shall exceed,"
+  },
+  {
+   "id": "GC3A9A02",
+   "passage": "Exclusivity Period\" means the three (3) year period immediately following the Effective Date",
+   "value": "three (3)",
+   "new_value": "four (4)",
+   "anchor": "b) in the third (3rd) year of the Initial Term, fifty percent (50%) of Customer's total"
+  },
+  {
+   "id": "GFA9100E",
+   "passage": "will be updated to reflect one hundred percent (100%) of the full estimated amount of the increase or decrease in the cost of Product Materials",
+   "value": "one hundred percent (100%)",
+   "new_value": "one hundred twenty percent (120%)",
+   "anchor": "it is the intention of the Parties that the Price of each Product reflects one hundred percent (100%) of Manufacturer's Standard Product Materials Cost"
+  }
+ ]
+}

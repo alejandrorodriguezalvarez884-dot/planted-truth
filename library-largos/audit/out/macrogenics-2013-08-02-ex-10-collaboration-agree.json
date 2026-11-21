@@ -1,0 +1,7 @@
+{"items": [
+  {"id": "G44437E7", "verdict": "not_defect", "why": "The deadline to establish the JDC under Section 2.2(a) and the deadline for the upfront payment under Section 8.1 are independent obligations that merely share the same 30-day figure, so a 45-day period for forming the committee conflicts with nothing."},
+  {"id": "G44F6694", "verdict": "not_defect", "why": "The post-termination survival of the audit right in Section 9.2 and the IPO window in the first three years of the Term in Section 8.2(a) measure unrelated periods from different starting points, so changing one to four years creates no conflict with the other."},
+  {"id": "G72629AB", "verdict": "defect", "why": "Section 2.1(a) says the initial JSC representatives are set forth in Exhibit F, which lists exactly three numbered slots per Party, so a JSC required to consist of four representatives from each Party would contradict the exhibit's composition."},
+  {"id": "G67064B0", "verdict": "not_defect", "why": "The length of a Calendar Quarter in months and the number of JDC representatives per Party are entirely different quantities, so the anchor does not fix the number in the definition even though four months would be odd on its own."},
+  {"id": "G56D0560", "verdict": "defect", "why": "Section 17.7(b)-(c) provides for one arbitrator nominated by each Party plus a third appointed by those two as chairman, which yields exactly three, so a tribunal of four arbitrators in Section 17.7(a) would conflict with the appointment mechanism."}
+]}

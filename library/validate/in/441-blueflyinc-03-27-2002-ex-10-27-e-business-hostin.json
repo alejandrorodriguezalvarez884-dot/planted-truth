@@ -1,0 +1,26 @@
+{
+ "contract_path": "/home/user/planted-truth/data/contracts/441-blueflyinc-03-27-2002-ex-10-27-e-business-hostin.txt",
+ "items": [
+  {
+   "id": "GD1B55AE",
+   "passage": "to IBM for the Services in the twelve (12) months immediately preceding the accrual of the first",
+   "value": "twelve (12)",
+   "new_value": "fifteen (15)",
+   "anchor": "the prices of Service Option Attachments after twelve (12) months following the applicable Service Option Attachment Start"
+  },
+  {
+   "id": "G14B8F3B",
+   "passage": "Base Components up to a maximum of twelve (12) months of applicable charges. This is IBM's entire",
+   "value": "twelve (12)",
+   "new_value": "fifteen (15)",
+   "anchor": "to IBM for the Services in the twelve (12) months immediately preceding the accrual of the first"
+  },
+  {
+   "id": "G27DD72E",
+   "passage": "and/or Service Option Attachments, upon at least ninety (90) days prior notice to Customer. IBM may change",
+   "value": "ninety (90)",
+   "new_value": "one hundred twenty (120)",
+   "anchor": "the other party in writing at least ninety (90) days prior to the end of the then-current"
+  }
+ ]
+}

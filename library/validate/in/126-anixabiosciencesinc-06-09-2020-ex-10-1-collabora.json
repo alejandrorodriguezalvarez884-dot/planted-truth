@@ -1,0 +1,26 @@
+{
+ "contract_path": "/home/user/planted-truth/data/contracts/126-anixabiosciencesinc-06-09-2020-ex-10-1-collabora.txt",
+ "items": [
+  {
+   "id": "G8450405",
+   "passage": "milestone payment of 300,000 U.S. Dollars within thirty (30) days following the dosing of the first patient",
+   "value": "thirty (30)",
+   "new_value": "forty-five (45)",
+   "anchor": "fee of 10,000 U.S. Dollars, payable within thirty (30) days following each anniversary of the date of"
+  },
+  {
+   "id": "G06D0726",
+   "passage": "and Anixa will pay such invoice within thirty (30) days after receipt thereof. In addition, if this",
+   "value": "thirty (30)",
+   "new_value": "forty-five (45)",
+   "anchor": "by Anixa, without cause, upon at least thirty (30) days written notice to OntoChem. 4.3 Termination of"
+  },
+  {
+   "id": "G97E82F2",
+   "passage": "the date of the Selection Notice, until five (5) years after the first commercial sale of the",
+   "value": "five (5)",
+   "new_value": "six (6)",
+   "anchor": "installments as follows: (i) 16,667 Euros within five (5) days after the Effective Date; and (ii) five"
+  }
+ ]
+}

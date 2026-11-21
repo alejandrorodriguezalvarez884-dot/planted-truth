@@ -1,0 +1,26 @@
+{
+ "contract_path": "/home/user/planted-truth/data/contracts-largos/zebratechnologies-2014-04-16-ex-10-1-ip-agreemen.txt",
+ "items": [
+  {
+   "id": "GAB94784",
+   "passage": "Closing Date, then either party may, within thirty (30) days after the Initial Closing Date, 17 submit",
+   "value": "thirty (30)",
+   "new_value": "forty-five (45)",
+   "anchor": "of prosecution counsel and agents; (iii) within thirty (30) days after the Effective Date, a list of"
+  },
+  {
+   "id": "GE9AB037",
+   "passage": "against any Seller Entity during the last three (3) years (and, with respect to clause (B), was",
+   "value": "three (3)",
+   "new_value": "four (4)",
+   "anchor": "respect to Patents and during the past three (3) years with respect to all other Intellectual Property,"
+  },
+  {
+   "id": "G8BF7F27",
+   "passage": "material breach is not cured within such one hundred twenty (120) day period). Nothing herein shall preclude any party",
+   "value": "one hundred twenty (120)",
+   "new_value": "one hundred eighty (180)",
+   "anchor": "fails to cure such material breach within one hundred twenty (120) days after Purchaser's receipt of written notice from"
+  }
+ ]
+}

@@ -1,0 +1,75 @@
+{
+ "contract_path": "/home/user/planted-truth/data/contracts-largos/loyaltypoint-2004-11-16-ex-10-2-reseller-agreeme.txt",
+ "items": [
+  {
+   "id": "G128E651",
+   "passage": "less than 5,000 Cards per day within three (3) to five (5) business days of receipt of",
+   "value": "three (3)",
+   "new_value": "four (4)",
+   "anchor": "Be My Guest(R), Fill It Up(R) - three (3) months The Card life of any Cards other"
+  },
+  {
+   "id": "G6B55367",
+   "passage": "activate each full box of Cards within two (2) &sbsp; business days upon receipt of the UPS(TM)",
+   "value": "two (2)",
+   "new_value": "three (3)",
+   "anchor": "Schoolpop shall mutually develop, market, and implement two (2) new Cards for Program use no later than"
+  },
+  {
+   "id": "G7F86594",
+   "passage": "which shall be payable by Schoolpop within thirty (30) days upon receipt of invoice",
+   "value": "thirty (30)",
+   "new_value": "forty-five (45)",
+   "anchor": "AEIS shall invoice Schoolpop for the applicable Card destruction fees which shall be payable by Schoolpop within thirty days (30) of receipt of invoice"
+  },
+  {
+   "id": "GCBB19A2",
+   "passage": "Typical turnaround is three (3) to five (5) days, however, unusual circumstances may cause a delay",
+   "value": "three (3)",
+   "new_value": "four (4)",
+   "anchor": "Standard turnaround is three to five business days, however, if unusual circumstances occur, the turnaround may take longer"
+  },
+  {
+   "id": "GD2C1419",
+   "passage": "Locked Rolling Forecast at the standard rate of $0.50 per minute. Schoolpop's Customer Service Penalty",
+   "value": "$0.50",
+   "new_value": "$1.50",
+   "anchor": "PENALTY: 90% x 1020 = 918, (918-486 = 432) x $.50 = $216 Total Penalty for the Month"
+  },
+  {
+   "id": "G6E47830",
+   "passage": "Following such activation, each Card shall generally be ready for use at an appropriate establishment within two (2) business days",
+   "value": "two (2)",
+   "new_value": "three (3)",
+   "anchor": "at which time the Cards shall be ready for use by Cardholders within two (2) business days"
+  },
+  {
+   "id": "GD0337DC",
+   "passage": "AEIS shall review all submissions within seven (7) business days",
+   "value": "seven (7)",
+   "new_value": "ten (10)",
+   "anchor": "must be submitted for approval. Please allow five (5) to seven (7) business days for the branding review"
+  },
+  {
+   "id": "GA7689B9",
+   "passage": "require eight (8) weeks to fulfill and must be ordered in boxes of 100 Cards of like denominations. Schoolpop shall be limited",
+   "value": "eight (8)",
+   "new_value": "ten (10)",
+   "anchor": "require eight (8) weeks to fulfill and must be ordered in boxes of 100 Cards of like denominations. Schoolpop shall discontinue reselling"
+  },
+  {
+   "id": "GBB345D7",
+   "passage": "provisions of this Section 3 for the three (3) month period commencing on the date of the",
+   "value": "three (3)",
+   "new_value": "four (4)",
+   "anchor": "of receipt by the intended recipient or three (3) days after the date on which the notice"
+  },
+  {
+   "id": "G0D1C107",
+   "passage": "shall pay AEIS a $2.00 per Card destruction fee. Schoolpop shall not return such Cards to AEIS",
+   "value": "$2.00",
+   "new_value": "$3.00",
+   "anchor": "AEIS shall invoice Schoolpop for applicable destruction fees of $2.00 per Card which shall be payable by Schoolpop"
+  }
+ ]
+}

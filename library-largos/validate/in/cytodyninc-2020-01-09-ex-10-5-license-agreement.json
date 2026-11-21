@@ -1,0 +1,40 @@
+{
+ "contract_path": "/home/user/planted-truth/data/contracts-largos/cytodyninc-2020-01-09-ex-10-5-license-agreement.txt",
+ "items": [
+  {
+   "id": "G08F1EFD",
+   "passage": "may submit a post-hearing brief (up to five (5) pages) to the arbitrator(s). (e) Either Party may",
+   "value": "five (5)",
+   "new_value": "six (6)",
+   "anchor": "delivery of all required documentation at least five (5) Business Days prior to the time that the"
+  },
+  {
+   "id": "GCD8E96C",
+   "passage": "use their Commercially Reasonable Efforts to agree and enter into within ninety (90) days after the Effective Date",
+   "value": "ninety (90)",
+   "new_value": "one hundred twenty (120)",
+   "anchor": "Within ninety (90) days of the Effective Date the Parties will enter into the Pharmacovigilance Agreement"
+  },
+  {
+   "id": "GFC58A80",
+   "passage": "portions of the proposed filing at least ten (10) Business Days prior to such filing (and any",
+   "value": "ten (10)",
+   "new_value": "twelve (12)",
+   "anchor": "of the pending arbitration proceeding. (c) Within ten (10) Business Days after the receipt of the Arbitration"
+  },
+  {
+   "id": "G0913751",
+   "passage": "set forth in this Section 8.2. Within thirty (30) days of Vyera's receipt of any such invoice,",
+   "value": "thirty (30)",
+   "new_value": "forty-five (45)",
+   "anchor": "have been overpaid shall be refunded within thirty (30) days from the accountant's report. CytoDyn shall bear"
+  },
+  {
+   "id": "G0A5E45F",
+   "passage": "Vyera fails to make the Equity Investment within seven (7) days of the Effective Date, as required by Section 8.13",
+   "value": "seven (7)",
+   "new_value": "ten (10)",
+   "anchor": "Within seven (7) days of the Effective Date, Vyera shall make an equity investment of $4,000,000 in CytoDyn"
+  }
+ ]
+}

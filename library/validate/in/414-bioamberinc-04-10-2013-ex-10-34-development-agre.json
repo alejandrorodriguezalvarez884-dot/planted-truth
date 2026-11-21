@@ -1,0 +1,40 @@
+{
+ "contract_path": "/home/user/planted-truth/data/contracts/414-bioamberinc-04-10-2013-ex-10-34-development-agre.txt",
+ "items": [
+  {
+   "id": "GE151F8C",
+   "passage": "Milestone 2: CB1 Strain Development 30 months after Effective Date US $300,000.00",
+   "value": "30",
+   "new_value": "45",
+   "anchor": "MILESTONE 2 [***] Time to achieve: Month 30 MILESTONE 3"
+  },
+  {
+   "id": "G7E459D8",
+   "passage": "Milestone 1: Proof of Concept 12 months after Effective Date US $250,000.00 Milestone 2",
+   "value": "12",
+   "new_value": "15",
+   "anchor": "Exhibit A Work Plan Milestones [***] MILESTONE 1 [***] Time to achieve: Month 12"
+  },
+  {
+   "id": "G8FBB853",
+   "passage": "such that the total payment due Cargill under this Development Agreement equals One Million Fifty Thousand U.S. Dollars (US $1,050,000.00",
+   "value": "One Million Fifty Thousand U.S. Dollars (US $1,050,000.00)",
+   "new_value": "Two Million One Hundred Thousand U.S. Dollars (US $2,100,000.00)",
+   "anchor": "Milestone 2: CB1 Strain Development 30 months after Effective Date US $300,000.00 Milestone 3: CB1 Strain Optimization 42 months after Effective Date US $500,000.00"
+  },
+  {
+   "id": "GADC4FDE",
+   "passage": "Milestone 3: CB1 Strain Optimization 42 months after Effective Date US $500,000.00",
+   "value": "42",
+   "new_value": "45",
+   "anchor": "MILESTONE 3 [***] Time to achieve: Month 42 Cargill Confidential - 13 -"
+  },
+  {
+   "id": "GA85B003",
+   "passage": "incurred. Bioamber will pay Cargill's costs within thirty (30) days of receipt of invoice and supporting documentation.",
+   "value": "thirty (30)",
+   "new_value": "forty-five (45)",
+   "anchor": "2.3 Bioamber shall also pay Cargill within thirty (30) days of achieving each of the milestones summarized"
+  }
+ ]
+}

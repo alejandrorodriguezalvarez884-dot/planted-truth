@@ -1,0 +1,19 @@
+{
+ "contract_path": "/home/user/planted-truth/data/contracts/266-ccaindustriesinc-04-14-2014-ex-10-1-outsourcing.txt",
+ "items": [
+  {
+   "id": "G27D89A2",
+   "passage": "date that is six (6) months after the date on which the Company provides Contractor with written",
+   "value": "six (6)",
+   "new_value": "seven (7)",
+   "anchor": "Either party hereto may terminate this Agreement after the Initial Period upon at least six (6"
+  },
+  {
+   "id": "GB75E0FF",
+   "passage": "(with receipt confirmed), or (c) if mailed, five (5) days after being deposited in the United States",
+   "value": "five (5)",
+   "new_value": "six (6)",
+   "anchor": "Fees shall be paid to Contractor within five (5) days after the end of each month. 4.02"
+  }
+ ]
+}

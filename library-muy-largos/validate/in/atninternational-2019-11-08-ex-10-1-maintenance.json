@@ -1,0 +1,26 @@
+{
+ "contract_path": "/home/user/planted-truth/data/contracts-muy-largos/atninternational-2019-11-08-ex-10-1-maintenance.txt",
+ "items": [
+  {
+   "id": "GF866EDC",
+   "passage": "Vendor does not remove such Lien within sixty (60) calendar days of written notification by AT&T, AT&T",
+   "value": "sixty (60)",
+   "new_value": "ninety (90)",
+   "anchor": "AT&T shall pay Vendor no later than sixty (60) days after receipt of such monthly payment request"
+  },
+  {
+   "id": "GF418BBD",
+   "passage": "not reasonably susceptible of cure within such thirty (30) day period (or such other applicable cure period)",
+   "value": "thirty (30)",
+   "new_value": "forty-five (45)",
+   "anchor": "Material Safety Data Sheets (MSDS)) at least thirty (30) days before shipping Material containing or consisting of"
+  },
+  {
+   "id": "GAC347AB",
+   "passage": "Material Safety Data Sheets (MSDS)) at least thirty (30) days before shipping Material containing or consisting of",
+   "value": "thirty (30)",
+   "new_value": "forty-five (45)",
+   "anchor": "to the general public for more than thirty (30) days in the aggregate annually. 2.34 Restricted Entities."
+  }
+ ]
+}

@@ -1,0 +1,26 @@
+{
+ "contract_path": "/home/user/planted-truth/data/contracts/352-adianutrition-inc-04-01-2005-ex-10-d2-reseller-a.txt",
+ "items": [
+  {
+   "id": "G48E33E3",
+   "passage": "payments to PivX shall be made within thirty (30) days after the receipt by Detto of the",
+   "value": "thirty (30)",
+   "new_value": "forty-five (45)",
+   "anchor": "Agreement for convenience by giving at least thirty (30) days written notice of termination to Detto. This"
+  },
+  {
+   "id": "G91DDA1B",
+   "passage": "a material breach is cured within a thirty (30) day cure period this Agreement shall remain in",
+   "value": "thirty (30)",
+   "new_value": "forty-five (45)",
+   "anchor": "of this Agreement: (a) Detto shall, within thirty (30) days, pay to PivX all amounts due hereunder,"
+  },
+  {
+   "id": "GE884415",
+   "passage": "other party that is not cured within thirty (30) days of the other party's receipt of written",
+   "value": "thirty (30)",
+   "new_value": "forty-five (45)",
+   "anchor": "PivX warrants that for a period of thirty (30) days following delivery to Detto, the media on"
+  }
+ ]
+}

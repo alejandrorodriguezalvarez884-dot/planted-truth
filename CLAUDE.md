@@ -77,8 +77,11 @@ sustantivos simulados: `python3 -m ptd demo --sub`.
 Si un alias de modelo no está disponible en esta sesión, replanta sin él
 (`plant --reviewers revisor-sonnet,revisor-opus --force`) y dilo en el informe.
 
-No hagas commit de las carpetas `work*/` ni `library*/` (la biblioteca es lo que no debe poder
-entrenarse).
+No hagas commit de las carpetas `work*/`. Las bibliotecas `library*/` sí están en el repo por
+decisión del usuario (21-11-2026), porque fuera del repo se perdían al reciclarse el
+contenedor. Vale mientras el repo sea privado: la biblioteca es lo que no debe poder entrenarse,
+así que antes de hacerlo público hay que sacarlas, también del historial. Que estén en el repo
+no cambia la regla 2: no las abras.
 `results/` sí se puede subir si el usuario lo pide.
 
 ## Mapa del repo

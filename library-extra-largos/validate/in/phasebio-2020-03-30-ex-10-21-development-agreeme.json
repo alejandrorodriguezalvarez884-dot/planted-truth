@@ -1,0 +1,33 @@
+{
+ "contract_path": "/home/user/planted-truth/data/contracts-extra-largos/phasebio-2020-03-30-ex-10-21-development-agreeme.txt",
+ "items": [
+  {
+   "id": "G547D357",
+   "passage": "\"Calendar Quarter\" means each successive period of three (3) consecutive calendar months ending on March 31, June",
+   "value": "three (3)",
+   "new_value": "four (4)",
+   "anchor": "as the tribunal's chair or president. All three (3) arbitrators shall be professionals with substantial experience in"
+  },
+  {
+   "id": "G545A64C",
+   "passage": "Costs shall be paid pro rata in five (5) equal quarterly payments within [***] after the end",
+   "value": "five (5)",
+   "new_value": "six (6)",
+   "anchor": "fax, e-mail, hand, reputable courier service, or five (5) days after mailing if mailed by registered or"
+  },
+  {
+   "id": "GE447936",
+   "passage": "shall be payable on the date (\"Initial Funding Date\") that is forty-five (45) days after the later of (a) the Effective Date",
+   "value": "forty-five (45)",
+   "new_value": "sixty (60)",
+   "anchor": "To be paid 45 days after the later of (a) the Effective Date, and (b) the date that PB has obtained the SVB Consent"
+  },
+  {
+   "id": "G092C36A",
+   "passage": "closing price of the Stock over the thirty (30) consecutive trading days ending on the last trading",
+   "value": "thirty (30)",
+   "new_value": "forty-five (45)",
+   "anchor": "at any time after the expiration of thirty (30) days after a Dispute is notified to the"
+  }
+ ]
+}

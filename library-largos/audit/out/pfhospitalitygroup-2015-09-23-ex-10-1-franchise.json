@@ -1,0 +1,8 @@
+{"items": [
+  {"id": "G7816ACE", "verdict": "not_defect", "why": "Section 5.1.1 fixes how many Manager Trainees must attend, not how many people are trained free of charge, and it expressly allows additional employees to attend, so charging only for personnel in excess of three remains compatible with two required trainees."},
+  {"id": "GE84F7B4", "verdict": "defect", "why": "Sections 8.3 and 15.2.6 state the same no-cure termination trigger for repeated understatement of Gross Revenues, so 3% in 15.2.6 would directly contradict the 2% threshold in 8.3."},
+  {"id": "G0E9BFD9", "verdict": "not_defect", "why": "The three-month deadline for an executor to apply for consent to a Transfer in 14.6 is unrelated to the count of three or more defaults in 15.2.10, and four months still fits within the six-month disposal period."},
+  {"id": "G4609172", "verdict": "not_defect", "why": "The window for accumulating three defaults in 15.2.10 and the window for repeating the same cured default in 15.2.11 are separate termination grounds with independent look-back periods, so differing lengths do not conflict."},
+  {"id": "G7988948", "verdict": "defect", "why": "Sections 8.3 and 15.2.6 state the same no-cure termination trigger for understatement over four or more consecutive weeks, so 6% in 15.2.6 would directly contradict the 5% threshold in 8.3."},
+  {"id": "GBB9D450", "verdict": "not_defect", "why": "The repair or reconstruction period after casualty in 15.2.15 has nothing to do with the ninety-day deadline for annual financial statements in 8.2.1; they merely share a number."}
+]}

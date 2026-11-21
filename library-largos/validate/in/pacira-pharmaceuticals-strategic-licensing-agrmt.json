@@ -1,0 +1,26 @@
+{
+ "contract_path": "/home/user/planted-truth/data/contracts-largos/pacira-pharmaceuticals-strategic-licensing-agrmt.txt",
+ "items": [
+  {
+   "id": "G87F28B2",
+   "passage": "in the exercise of such rights within thirty (30) days of EKR's receipt of invoice. (c) The",
+   "value": "thirty (30)",
+   "new_value": "forty-five (45)",
+   "anchor": "rights of manufacture and this Agreement upon thirty (30) -55- days prior, written notice to EKR only"
+  },
+  {
+   "id": "G672F63B",
+   "passage": "its election to do so at least thirty (30) days prior to making any prepayment and to",
+   "value": "thirty (30)",
+   "new_value": "forty-five (45)",
+   "anchor": "other Party evidence of its insurance and thirty (30) days prior written notice of any cancellation of"
+  },
+  {
+   "id": "G3FA93C8",
+   "passage": "with written notice of rejection within said five (5) business day period and EKR shall be authorized",
+   "value": "five (5)",
+   "new_value": "six (6)",
+   "anchor": "to payment by PPI to EKR within five (5) days of such notice of any principal paid"
+  }
+ ]
+}

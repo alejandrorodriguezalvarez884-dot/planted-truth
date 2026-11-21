@@ -1,0 +1,47 @@
+{
+ "contract_path": "/home/user/planted-truth/data/contracts-largos/pfhospitalitygroup-2015-09-23-ex-10-1-franchise.txt",
+ "items": [
+  {
+   "id": "G7816ACE",
+   "passage": "We reserve the right to charge a reasonable fee for training additional personnel (in excess of two), re-training persons",
+   "value": "two",
+   "new_value": "three",
+   "anchor": "Before you begin operating, the two persons who you designate (and who we find acceptable) to provide managerial responsibilities"
+  },
+  {
+   "id": "GE84F7B4",
+   "passage": "You understate to us your Gross Revenues, by 2% or more on three or more occasions in any twelve-month period",
+   "value": "2%",
+   "new_value": "3%",
+   "anchor": "If you have understated Gross Revenues by 2% or more on three or more occasions in any twelve-month period"
+  },
+  {
+   "id": "G0E9BFD9",
+   "passage": "must apply to us in writing within three (3) months after the event (death, declaration of incapacity,",
+   "value": "three (3)",
+   "new_value": "four (4)",
+   "anchor": "[Non-Conforming Transfers]. 15.2.10. You are in default three (3) or more times under Sections 15.3 [Termination by"
+  },
+  {
+   "id": "G4609172",
+   "passage": "Following Expiration of Cure Period] within any twelve (12) month period, whether or not the defaults are",
+   "value": "twelve (12)",
+   "new_value": "fifteen (15)",
+   "anchor": "Period], you commit the same default within twelve (12) months, whether or not the second default is"
+  },
+  {
+   "id": "G7988948",
+   "passage": "or by 5% or more for any period of four or more consecutive weeks",
+   "value": "5%",
+   "new_value": "6%",
+   "anchor": "or by 5% or more for any period of four (or more) consecutive weeks, we have the right to terminate this Agreement"
+  },
+  {
+   "id": "GBB9D450",
+   "passage": "repairs or reconstruction cannot be completed within ninety (90) days thereafter, you will have thirty (30) days",
+   "value": "ninety (90)",
+   "new_value": "one hundred twenty (120)",
+   "anchor": "sheet and income statement, and (b) within ninety (90) days of the end of each fiscal year,"
+  }
+ ]
+}

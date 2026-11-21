@@ -1,0 +1,11 @@
+{"items": [
+{"id": "G94B3BD1", "verdict": "defect", "why": "Section 4.C would set the continuing Royalty at 10% of net revenues while Section 16.A still charges 'the royalty of seven percent (7%)' on understated net revenues, so the same royalty rate is stated two ways."},
+{"id": "G8078614", "verdict": "defect", "why": "Sections 14.A and 10.B both state the deadline for notifying Pretzel Time of a change of Unit Manager, so ten business days in one and seven business days in the other is a conflicting deadline for the same notice."},
+{"id": "G63596B2", "verdict": "not_defect", "why": "The anchor is the due date of the renewal fee in Section 4.G, which has nothing to do with Pretzel Time's cure period in Section 18.A; the two only share the number thirty."},
+{"id": "G7A98CAA", "verdict": "not_defect", "why": "The period a judgment may remain unsatisfied under Section 19.E(v) and the notice period for terminating the Advertising Fund under Section 11.D are unrelated quantities that merely share the number thirty."},
+{"id": "GA09122F", "verdict": "defect", "why": "Sections 23.K and 7.B both measure the time to obtain a lease for the approved Site from delivery of Pretzel Time's approval, so 90 days for the lease contingency against 60 days before approval may be withdrawn for failure to obtain the lease leaves the franchisee's deadline inconsistent."},
+{"id": "G2F5AA1C", "verdict": "defect", "why": "Section 5.A grants the Successor Franchise upon six months' notice before expiration while Section 5.C would require not less than seven months, so a notice given six months ahead would satisfy one clause and breach the other."},
+{"id": "G060C879", "verdict": "defect", "why": "Section 4.I would set interest on overdue amounts at 20% per annum while the Section 1.B definition of 'Interest' fixes the same overdue rate at 18% per annum."},
+{"id": "GB26F51B", "verdict": "defect", "why": "Section 2.F would make the initial term expire 24 years from the Effective Date while Section 5.A(3) refers to 'the initial twenty (20) year term', a direct conflict on the length of the same term."},
+{"id": "GB0AAA4E", "verdict": "not_defect", "why": "The deemed-delivery period for mailed notices in Section 27.A and the three-mile radius of the non-competition covenant are unrelated and only share the number three."}
+]}

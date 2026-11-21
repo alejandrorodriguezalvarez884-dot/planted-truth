@@ -1,0 +1,40 @@
+{
+ "contract_path": "/home/user/planted-truth/data/contracts-muy-largos/azulsa-2017-03-03-ex-10-3-maintenance-agreement.txt",
+ "items": [
+  {
+   "id": "G786A9B3",
+   "passage": "means the FH or CY elapsed between two (2) consecutive overhauls; \"Term\" means the period of time",
+   "value": "two (2)",
+   "new_value": "three (3)",
+   "anchor": "other two (2) arbitrators. In case the two (2) arbitrators appointed by the Parties do not agree"
+  },
+  {
+   "id": "G07B3727",
+   "passage": "The following Exhibit is composed of two (2) pages, into which are listed [*****] part numbers",
+   "value": "two (2)",
+   "new_value": "three (3)",
+   "anchor": "EXHIBIT 16 - ADVANCED POOL STOCK 106 EXHIBIT 17 - INSURANCE CERTIFICATES 108"
+  },
+  {
+   "id": "G0A0481B",
+   "passage": "The following Exhibit is composed of sixteen (16) pages, into which are listed [*****] part numbers",
+   "value": "sixteen (16)",
+   "new_value": "eighteen (18)",
+   "anchor": "EXHIBIT 5 - STOCK 45 EXHIBIT 6 - LRUS COVERED BY REPAIR AND STANDARD EXCHANGE SERVICES 61"
+  },
+  {
+   "id": "G53817A1",
+   "passage": "on official Repair Shop data within a twelve (12) Month period, with confirmation of approved trouble shooting",
+   "value": "twelve (12)",
+   "new_value": "fifteen (15)",
+   "anchor": "(XXX USD) available for the period ending twelve (12) Months after the Term of the GMA (as"
+  },
+  {
+   "id": "G6F9079E",
+   "passage": "Aircraft manufacturer, and which is split into three (3) separate parts, namely: the Description and Operation Manual,",
+   "value": "three (3)",
+   "new_value": "four (4)",
+   "anchor": "to be measured during each period of three (3) consecutive Months of Aircraft activity during the Term"
+  }
+ ]
+}

@@ -1,0 +1,57 @@
+{
+ "mock": false,
+ "proposer": "proponente",
+ "validators": [
+  "validador-sonnet",
+  "validador-opus"
+ ],
+ "validation": "edit",
+ "docs": 3,
+ "docs_with_gaps": 3,
+ "candidates": 14,
+ "accepted": 13,
+ "decoys": 9,
+ "decoys_accepted": 0,
+ "by_validator": {
+  "validador-sonnet": {
+   "real": [
+    14,
+    14
+   ],
+   "decoy": [
+    0,
+    9
+   ]
+  },
+  "validador-opus": {
+   "real": [
+    13,
+    14
+   ],
+   "decoy": [
+    0,
+    9
+   ]
+  }
+ },
+ "docs_missing_verdicts": 0,
+ "per_doc": [
+  1,
+  5,
+  7
+ ],
+ "audit": {
+  "auditor": "auditor",
+  "docs": 3,
+  "docs_missing": 0,
+  "confirmed": 13,
+  "rejected": 0,
+  "unsure": 0,
+  "decoys": 9,
+  "decoys_flagged": 0,
+  "validator_rejects_flagged": [
+   0,
+   1
+  ]
+ }
+}

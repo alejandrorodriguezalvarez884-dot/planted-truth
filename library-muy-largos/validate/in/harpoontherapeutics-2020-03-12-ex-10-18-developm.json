@@ -1,0 +1,19 @@
+{
+ "contract_path": "/home/user/planted-truth/data/contracts-muy-largos/harpoontherapeutics-2020-03-12-ex-10-18-developm.txt",
+ "items": [
+  {
+   "id": "GFEB6BD8",
+   "passage": "The CMC Working Group shall consist of two (2) representatives from each of the Parties, each with",
+   "value": "two (2)",
+   "new_value": "three (3)",
+   "anchor": "Execution. This Agreement may be executed in two (2) counterparts, each of which shall be deemed an"
+  },
+  {
+   "id": "G25C0F85",
+   "passage": "basis, for any or no reason, upon ninety (90) days' prior written notice to Harpoon. 12.4 Termination",
+   "value": "ninety (90)",
+   "new_value": "one hundred twenty (120)",
+   "anchor": "Party fails to cure such breach within ninety (90) days after receipt of the Default Notice, or"
+  }
+ ]
+}

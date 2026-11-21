@@ -1,0 +1,40 @@
+{
+ "contract_path": "/home/user/planted-truth/data/contracts/344-truenorthenergycorp-02-08-2007-ex-10-1-developme.txt",
+ "items": [
+  {
+   "id": "G92598E5",
+   "passage": "Company's obligation to pay 11.67% of the Drilling Costs for such Substitute Well",
+   "value": "11.67%",
+   "new_value": "35.01%",
+   "anchor": "Company shall pay 11.67% of the Drilling Costs of the Initial Well, regardless of whether"
+  },
+  {
+   "id": "G477CA8D",
+   "passage": "Company shall pay 11.67% of the Drilling Costs of the Initial Well, regardless of whether",
+   "value": "11.67%",
+   "new_value": "35.01%",
+   "anchor": "Company will pay a disproportionate 11.67% of the Drilling Costs for the BP America Production Company"
+  },
+  {
+   "id": "G90EB636",
+   "passage": "for the Initial Well. Company shall have forty-eight (48) hours (exclusive of Saturday, Sunday and holidays) from",
+   "value": "forty-eight (48)",
+   "new_value": "sixty (60)",
+   "anchor": "for the Initial Well. Company shall have forty-eight (48) hours (exclusive of Saturday, Sunday and holidays) from"
+  },
+  {
+   "id": "G36E7533",
+   "passage": "change, and the change will be effective thirty (30) days after such notification is received by the",
+   "value": "thirty (30)",
+   "new_value": "forty-five (45)",
+   "anchor": "and as a producer. Company shall have thirty (30) days from receipt of such written notice to"
+  },
+  {
+   "id": "G55CBDA4",
+   "passage": "or not it will participate or until forty-eight (48) hours (exclusive of Saturday, Sunday and holidays) have",
+   "value": "forty-eight (48)",
+   "new_value": "sixty (60)",
+   "anchor": "or not it will participate or until forty-eight (48) hours (exclusive of Saturday, Sunday and holidays) have"
+  }
+ ]
+}

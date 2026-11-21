@@ -1,0 +1,82 @@
+{
+ "contract_path": "/home/user/planted-truth/data/contracts-extra-largos/verizonabs-2020-01-23-ex-10-4-service-agreement.txt",
+ "items": [
+  {
+   "id": "GC42540F",
+   "passage": "The Depositor has caused, or will cause within ten (10) days after the Closing Date, the filing of all appropriate financing statements",
+   "value": "ten (10)",
+   "new_value": "twelve (12)",
+   "anchor": "a first priority perfected security interest in the Collateral, will be made within ten (10) days after the Closing Date"
+  },
+  {
+   "id": "G3D81C3D",
+   "passage": "in no case later than at least two (2) Business Days before each Payment Date, the Servicer",
+   "value": "two (2)",
+   "new_value": "three (3)",
+   "anchor": "LLC, 8-K, 1/23/2020 (ii) On or before two (2) Business Days before a Payment Date, the Servicer"
+  },
+  {
+   "id": "GF66520A",
+   "passage": "Trustee and the Indenture Trustee at least ten (10) days before any change in the Depositor's name",
+   "value": "ten (10)",
+   "new_value": "twelve (12)",
+   "anchor": "the Rating Agencies, in writing, at least ten (10) days before the Payment Date on which the"
+  },
+  {
+   "id": "G5623862",
+   "passage": "Class A-1b One-Month LIBOR (or, upon the occurrence of a Benchmark Transition Event, the appropriate Benchmark Replacement) + 0.27% Asset Backed Notes",
+   "value": "0.27%",
+   "new_value": "0.81%",
+   "anchor": "accrue on the principal payment at an interest rate of One-Month LIBOR applicable to such Payment Date plus 0.27%"
+  },
+  {
+   "id": "G75FFF19",
+   "passage": "means the $1,325,700,000 Class A-1a 1.85% Asset Backed Notes issued by the Issuer, substantially in the form",
+   "value": "1.85%",
+   "new_value": "5.55%",
+   "anchor": "a per annum rate equal to, for: (i) the Class A-1a Notes, 1.85% (computed on the basis of a 360 day year"
+  },
+  {
+   "id": "G9A15F2A",
+   "passage": "means the $76,000,000 Class C 2.06% Asset Backed Notes issued by the Issuer, substantially in the form",
+   "value": "2.06%",
+   "new_value": "6.18%",
+   "anchor": "and (iv) the Class C Notes, 2.06% (computed on the basis of a 360 day year"
+  },
+  {
+   "id": "GBFCB7AD",
+   "passage": "means the $98,300,000 Class B 1.98% Asset Backed Notes issued by the Issuer, substantially in the form",
+   "value": "1.98%",
+   "new_value": "5.94%",
+   "anchor": "iii) the Class B Notes, 1.98% (computed on the basis of a 360 day year"
+  },
+  {
+   "id": "G52DB573",
+   "passage": "The arbitral panel will make its final determination no later than ninety (90) days after appointment",
+   "value": "ninety (90)",
+   "new_value": "one hundred twenty (120)",
+   "anchor": "with the goal of expediting the proceeding and completing the arbitration within ninety (90"
+  },
+  {
+   "id": "G42B0669",
+   "passage": "the Indenture Trustee will promptly engage an institution having a net worth of not less than $50,000,000 whose regular business",
+   "value": "$50,000,000",
+   "new_value": "$100,000,000",
+   "anchor": "petition a court of competent jurisdiction to appoint, an institution having a net worth of not less than $50,000,000"
+  },
+  {
+   "id": "G863421B",
+   "passage": "and depositing any required Upgrade Payments within two (2) Business Days after the identification that all of the terms",
+   "value": "two (2)",
+   "new_value": "three (3)",
+   "anchor": "into the Collection Account the related Upgrade Payment, within two (2) Business Days after the identification that all of the terms and conditions"
+  },
+  {
+   "id": "G0CA807E",
+   "passage": "Acquisition Date: (i) Transfer Notice. At least two (2) Business Days before the applicable Acquisition Date, the",
+   "value": "two (2)",
+   "new_value": "three (3)",
+   "anchor": "as determined by the Servicer at least two (2) Business Days before each Payment Date; (c) for"
+  }
+ ]
+}

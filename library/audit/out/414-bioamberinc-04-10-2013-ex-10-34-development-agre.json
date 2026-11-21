@@ -1,0 +1,7 @@
+{"items": [
+ {"id": "GE151F8C", "verdict": "defect", "why": "Section 2.3 says its milestones are more fully described in Exhibit A, which fixes Milestone 2 at Month 30, so a 45-month Target Date would contradict the exhibit and also fall after Milestone 3's 42-month Target Date."},
+ {"id": "G7E459D8", "verdict": "defect", "why": "The Section 2.3 Target Date and Exhibit A's 'Time to achieve: Month 12' are the same deadline for Milestone 1 counted from the Effective Date, so 15 months would directly contradict the exhibit."},
+ {"id": "G8FBB853", "verdict": "defect", "why": "Section 2.4.2 only accelerates outstanding milestone payments, and the Section 2.3 table (US $250,000 + $300,000 + $500,000) sums to exactly US $1,050,000, so a stated total of US $2,100,000 cannot be reached from the milestone amounts, even adding the US $250,000 up-front fee."},
+ {"id": "GADC4FDE", "verdict": "defect", "why": "The Section 2.3 Target Date and Exhibit A's 'Time to achieve: Month 42' are the same deadline for Milestone 3 counted from the Effective Date, so 45 months would directly contradict the exhibit."},
+ {"id": "GA85B003", "verdict": "not_defect", "why": "The Section 2.2 period runs from receipt of a monthly invoice for FTE costs and expenses while the Section 2.3 period runs from achievement of a milestone for a milestone payment, so they are different obligations with different triggers that merely share the number and need not match."}
+]}

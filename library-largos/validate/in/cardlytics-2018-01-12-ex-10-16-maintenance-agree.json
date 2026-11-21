@@ -1,0 +1,47 @@
+{
+ "contract_path": "/home/user/planted-truth/data/contracts-largos/cardlytics-2018-01-12-ex-10-16-maintenance-agree.txt",
+ "items": [
+  {
+   "id": "G78F9066",
+   "passage": "The Business Continuity Plan must be in place and delivered to Bank of America within forty-five (45) calendar days after the Effective Date",
+   "value": "forty-five (45)",
+   "new_value": "sixty (60)",
+   "anchor": "The Business Continuity Plan must be in place within forty-five (45) calendar days after the assumption of Service"
+  },
+  {
+   "id": "GC85E980",
+   "passage": "of Bank of America's written order within five (5) Business Days after its receipt, it shall be",
+   "value": "five (5)",
+   "new_value": "six (6)",
+   "anchor": "America Customizations to Bank of America within five (5) calendar days after the effective date of termination"
+  },
+  {
+   "id": "GD3025DF",
+   "passage": "technicians. Supplier shall provide a Correction within thirty (30) calendar days after Bank of America's report of",
+   "value": "thirty (30)",
+   "new_value": "forty-five (45)",
+   "anchor": "controls, Supplier shall respond in writing within thirty (30) calendar days, explaining, among other matters Supplier wishes"
+  },
+  {
+   "id": "G3B9204D",
+   "passage": "period. If Bank of America pays within thirty (30) calendar days of receipt of a valid invoice",
+   "value": "thirty (30)",
+   "new_value": "forty-five (45)",
+   "anchor": "in connection with each such audit within thirty (30) calendar days after it receives such report. 33.3"
+  },
+  {
+   "id": "G322C8C1",
+   "passage": "the Maintenance Period shall be twenty-four (24) hours per day, seven (7) per week, including Bank of America holidays",
+   "value": "twenty-four (24)",
+   "new_value": "thirty (30)",
+   "anchor": "help desk support available twenty-four (24) hours a day, seven (7) days a week via toll-free telephone number"
+  },
+  {
+   "id": "GEBBCC2C",
+   "passage": "continuing for four (4) hours or such other period as may be specified In a Product License",
+   "value": "four (4)",
+   "new_value": "five (5)",
+   "anchor": "within four (4) hours after Bank of America first reports the Error if no other Repair Period is specified"
+  }
+ ]
+}
