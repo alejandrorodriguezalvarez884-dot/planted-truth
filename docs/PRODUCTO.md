@@ -105,6 +105,11 @@ Lo que cambia al auditar:
 - **Los tres sustantivos que se le escapan a Opus son de un solo contrato**, `azulsa`. A Sonnet
   se le escapan esos tres y uno más. Solo Haiku falla sustantivos de forma repartida.
 - **Los formales siguen sin estar al 100 %.** En los largos cada modelo deja pasar 3 de 24.
+- **Los fallos de Opus coinciden con el tope de 12 hallazgos.** En las revisiones que no llegan
+  al tope caza 42 de 43 plantados; en las que llegan, 28 de 34. En Sonnet y Haiku no hay
+  diferencia. Si es el tope, parte de lo que parecía ceguera es falta de sitio: en un contrato
+  con muchos defectos propios, los plantados compiten con ellos por doce huecos. La prueba
+  directa está preparada: las mismas variantes con revisores de tope 30.
 - **La primera tanda larga no se puede recalcular entera.** Su carpeta se sobrescribió. Se sabe
   que el hueco retirado de `niceltd` estaba plantado; no se sabe si lo estaba el de `ritter`.
 

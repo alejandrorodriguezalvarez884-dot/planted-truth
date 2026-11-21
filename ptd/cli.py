@@ -296,7 +296,8 @@ def cmd_recap(a):
     for v in src["variants"]:
         if v["id"] in keep:
             path = "%s/variants/%s.txt" % (a.work, v["id"])
-            shutil.copyfile(v["path"], path)
+            # la carpeta de origen puede haberse renombrado desde que se plantó
+            shutil.copyfile(_p(a.source, "variants", v["id"] + ".txt"), path)
             mv.append(dict(v, path=path))
     reviewers = a.reviewers.split(",")
     for agent in reviewers:

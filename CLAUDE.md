@@ -90,7 +90,9 @@ entrenarse).
   `ptd/judge.py`: análisis de veredictos. `ptd/report.py`: informe. `ptd/mock.py`: agentes
   simulados. `ptd/seal.py`: el sobre.
 - `.claude/agents/`: `revisor-{haiku,sonnet,opus}`, `juez-{haiku,sonnet,opus}`, `proponente`,
-  `validador-{sonnet,opus}` y `auditor`. El cuerpo de los tres revisores debe ser idéntico, y lo mismo el
+  `validador-{sonnet,opus}`, `auditor` y `revisor30-{haiku,sonnet,opus}`, que son los revisores
+  con tope de 30 hallazgos en vez de 12. Para repetir una tanda con ellos sobre las mismas
+  variantes: `python3 -m ptd --work work-X-30 recap --from work-X`, y `compare` para emparejar. El cuerpo de los tres revisores debe ser idéntico, y lo mismo el
   de los jueces y el de los validadores: solo cambia el modelo. Hay tests que lo vigilan.
 - `data/contracts/`: contratos de CUAD (CC BY 4.0) con líneas cortas. Para añadir más:
   `tools/prep_cuad.py`. Hay tres carpetas más por longitud: `data/contracts-largos/` (93.000
