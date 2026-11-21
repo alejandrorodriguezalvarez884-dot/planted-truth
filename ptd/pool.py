@@ -21,9 +21,13 @@ def arm_of(chars):
     return next(name for lo, hi, name in ARMS if lo <= chars < hi)
 
 
-def load(works):
-    """Devuelve (observaciones, info por contrato, variantes descartadas por incompletas)."""
-    obs, docs, dropped = [], {}, []
+def load(works, audit_dropped=()):
+    """Devuelve (observaciones, info por contrato, variantes incompletas, observaciones retiradas).
+
+    `audit_dropped` son los huecos que una auditoría no dio por defecto: sus observaciones se
+    quitan, tanto si se plantaron como si hacían de control.
+    """
+    obs, docs, dropped, n_audit = [], {}, [], 0
     for work in works:
         with open(os.path.join(work, "manifest.json"), encoding="utf-8") as fh:
             m = json.load(fh)
@@ -34,13 +38,26 @@ def load(works):
         full = {vid for vid in key if all(results["reviews"][a][vid]["status"] == "ok" for a in agents)}
         dropped += [(m["run_id"], key[v]["doc"]) for v in key if v not in full]
         pos = {(vid, s["slot"]): s["pos_frac"] for vid, info in key.items() for s in info["slots"]}
+        bad = set()
+        for vid, info in key.items():
+            for s in info["slots"]:
+                if s["family"] != "sub" or not s.get("anchor_context"):
+                    continue
+                for doc, anchor, new in audit_dropped:
+                    # el control guarda el valor original, así que basta con contrato y ancla
+                    if doc == info["doc"] and anchor == s["anchor_context"] and (
+                            not s["planted"] or " ".join(s["new"].split()) == new):
+                        bad.add((vid, s["slot"]))
         for o in observations(key, results):
             if o["vid"] not in full:
+                continue
+            if (o["vid"], o["slot"]) in bad:
+                n_audit += 1
                 continue
             o = dict(o, run=m["run_id"], chars=chars[o["vid"]], pos=pos[(o["vid"], o["slot"])])
             obs.append(o)
             docs[o["doc"]] = {"chars": o["chars"], "arm": arm_of(o["chars"]), "run": m["run_id"]}
-    return obs, docs, dropped
+    return obs, docs, dropped, n_audit
 
 
 def _rate(sel):
@@ -66,14 +83,17 @@ def _fmt(k, n):
     return "%d/%d" % (k, n) if n else "n/d"
 
 
-def build(works):
-    obs, docs, dropped = load(works)
+def build(works, audit_dropped=()):
+    obs, docs, dropped, n_audit = load(works, audit_dropped)
     agents = sorted({o["agent"] for o in obs}, key=["revisor-haiku", "revisor-sonnet", "revisor-opus"].index)
     short = [a.replace("revisor-", "") for a in agents]
     planted = [o for o in obs if o["planted"]]
     L = ["# Análisis conjunto por contrato", "",
          "%d tandas, %d contratos, %d observaciones sobre defectos plantados. Solo variantes que "
          "revisaron los %d revisores." % (len(works), len(docs), len(planted), len(agents)), ""]
+    if audit_dropped:
+        L += ["Sin los huecos sustantivos que la auditoría no dio por defecto claro: %d "
+              "observaciones retiradas." % n_audit, ""]
     if dropped:
         L += ["Fuera por no tener las %d revisiones: %s." % (
             len(agents), ", ".join(sorted({"`%s`" % d for _, d in dropped}))), ""]

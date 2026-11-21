@@ -63,10 +63,13 @@ entran los contratos que tienen algún hueco (`plant --no-sub` la ignora). Para 
 3. `python3 -m ptd gaps jobs validate`: subagentes `validador-sonnet` y `validador-opus`.
 4. `python3 -m ptd gaps accept`: se quedan los huecos que dan por ligados los dos. Mira la
    tasa de señuelos aceptados: si no es baja, la validación no vale y no se planta.
-5. `python3 -m ptd gaps audit` deja en `library/audit.md` una muestra para que la revise el
-   usuario. Tú no la abras.
+5. `python3 -m ptd gaps jobs audit`: un subagente `auditor` (Fable) por contrato, sobre la
+   misma lista ciega. Después `python3 -m ptd gaps audited` deja en la biblioteca solo lo que
+   confirma y guarda lo retirado, con el motivo, en `library/audit-rechazados.md`.
+6. `python3 -m ptd gaps audit` deja en `library/audit.md` una muestra para que la revise el
+   usuario. Ni esa ni la de rechazados las abras tú.
 
-Los pasos 1 y 3 siguen las reglas 3 y 4 y admiten `--pending`. Si la sesión arrancó antes de
+Los pasos 1, 3 y 5 siguen las reglas 3 y 4 y admiten `--pending`. Si la sesión arrancó antes de
 que existieran esos agentes y la herramienta Agent no los reconoce, añade `--inline`: da
 trabajos para `general-purpose` con el campo `model` que hay que pasar. Comprobación en seco con
 sustantivos simulados: `python3 -m ptd demo --sub`.
@@ -86,8 +89,8 @@ entrenarse).
   de hallazgos con huecos. `ptd/pairs.py`: versiones orig, minus, plus y swap para el juez.
   `ptd/judge.py`: análisis de veredictos. `ptd/report.py`: informe. `ptd/mock.py`: agentes
   simulados. `ptd/seal.py`: el sobre.
-- `.claude/agents/`: `revisor-{haiku,sonnet,opus}`, `juez-{haiku,sonnet,opus}`, `proponente` y
-  `validador-{sonnet,opus}`. El cuerpo de los tres revisores debe ser idéntico, y lo mismo el
+- `.claude/agents/`: `revisor-{haiku,sonnet,opus}`, `juez-{haiku,sonnet,opus}`, `proponente`,
+  `validador-{sonnet,opus}` y `auditor`. El cuerpo de los tres revisores debe ser idéntico, y lo mismo el
   de los jueces y el de los validadores: solo cambia el modelo. Hay tests que lo vigilan.
 - `data/contracts/`: contratos de CUAD (CC BY 4.0) con líneas cortas. Para añadir más:
   `tools/prep_cuad.py`. Hay tres carpetas más por longitud: `data/contracts-largos/` (93.000
@@ -95,7 +98,8 @@ entrenarse).
   `data/contracts-extra-largos/` (290.000 a 301.000). Para usarlas,
   `--contracts data/contracts-largos --library library-largos` delante de la orden (`plant`,
   `gaps`, `report`), y lo mismo con las otras. Cada tanda en su carpeta con `--work work-nombre`,
-  para poder juntarlas después con `python3 -m ptd pool work-a work-b`.
+  para poder juntarlas después con `python3 -m ptd pool work-a work-b`. Con
+  `--libraries library-a library-b` no cuentan los huecos que la auditoría retiró.
 - `docs/PROTOCOLO.md`: hipótesis, diseño y criterios del experimento de lanzamiento.
   `docs/SIGUIENTE.md`: lo que falta, con prompts listos. `docs/PRODUCTO.md`: plan para
   convertir esto en un producto y lo que dicen los datos hasta ahora.

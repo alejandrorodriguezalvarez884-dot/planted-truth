@@ -366,3 +366,61 @@ def test_validator_bodies_identical():
     for f in files + [os.path.join(ROOT, ".claude", "agents", "proponente.md")]:
         head = open(f, encoding="utf-8").read().split("---", 2)[1]
         assert "omitClaudeMd: true" in head and "tools: Read, Write" in head
+
+
+def test_audit_removes_what_the_auditor_rejects(tmp_path):
+    lib, work = str(tmp_path / "library"), str(tmp_path / "work")
+    docs = plant.load_docs(DOCS)
+    os.makedirs(os.path.join(lib, "proposals"))
+    for doc, text in docs.items():
+        d = gaps.decoys(doc, text, [], __import__("random").Random(doc), n=3)
+        json.dump({"pairs": [{"quote": g["passage"], "value": " ".join(g["orig"].split()),
+                              "anchor": g["anchor_text"], "what": "x"} for g in d]},
+                  open(os.path.join(lib, "proposals", doc + ".json"), "w"))
+    gaps.ingest(lib, docs, DOCS)
+    cands = unseal(os.path.join(lib, "sealed", "cands.bin"))
+    for v in gaps.VALIDATORS:
+        os.makedirs(os.path.join(lib, "validate", "out", v))
+        for doc, info in cands.items():
+            json.dump({"items": [{"id": c["id"], "verdict": "independent" if c["decoy"] else "linked"}
+                                 for c in info["items"]]},
+                      open(os.path.join(lib, "validate", "out", v, doc + ".json"), "w"))
+    before = gaps.accept(lib)["accepted"]
+    jobs = gaps.audit_jobs(lib)
+    assert jobs and all(j["agent"] == "auditor" for j in jobs)
+    assert all("/validate/in/" in j["prompt"] and "/audit/out/" in j["prompt"] for j in jobs), \
+        "el auditor ve la misma lista ciega que los validadores"
+    # una tanda plantada antes de auditar, para comprobar que el análisis conjunto retira lo rechazado
+    with contextlib.redirect_stdout(io.StringIO()):
+        base = ["--work", work, "--library", lib, "--contracts", DOCS]
+        cli.main(base + ["plant", "--preset", "mini", "--docs", "8", "--kinds", "A,B", "--seed", "3"])
+        cli.main(base + ["mock", "reviews"])
+        cli.main(base + ["score"])
+    # auditor de pega: rechaza el primer hueco real de cada contrato y un señuelo le parece defecto
+    os.makedirs(os.path.join(lib, "audit", "out"))
+    n_rej = 0
+    for doc, info in cands.items():
+        real = [c["id"] for c in info["items"] if not c["decoy"]]
+        items = []
+        for c in info["items"]:
+            bad = real and c["id"] == real[0]
+            items.append({"id": c["id"], "verdict": "not_defect" if bad else "defect", "why": "porque sí"})
+        n_rej += bool(real)
+        json.dump({"items": items}, open(os.path.join(lib, "audit", "out", doc + ".json"), "w"))
+    assert gaps.audit_jobs(lib, pending=True) == []
+    st = gaps.apply_audit(lib)
+    assert st["rejected"] == n_rej > 0 and st["confirmed"] == before - n_rej
+    assert st["decoys_flagged"] == st["decoys"] > 0
+    library, stats = gaps.load_library(lib)
+    assert sum(len(d["gaps"]) for d in library.values()) == before - n_rej == stats["accepted"]
+    assert unseal(os.path.join(lib, "sealed", "gaps-preaudit.bin"))["docs"]
+    assert open(os.path.join(lib, "audit-rechazados.md"), encoding="utf-8").read().count("Motivo del auditor") == n_rej
+    assert gaps.apply_audit(lib)["rejected"] == n_rej, "aplicarla dos veces da lo mismo"
+    dropped = gaps.audit_dropped(lib)
+    assert len(dropped) == n_rej
+    from ptd import pool
+    _, _, _, removed = pool.load([work], dropped)
+    all_obs = pool.load([work])[0]
+    assert removed > 0 and len(pool.load([work], dropped)[0]) == len(all_obs) - removed
+    body = open(os.path.join(ROOT, ".claude", "agents", "auditor.md"), encoding="utf-8").read()
+    assert "model: fable" in body and "new_value" in body

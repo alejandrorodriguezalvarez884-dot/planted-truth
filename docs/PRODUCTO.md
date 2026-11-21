@@ -61,26 +61,63 @@ Lo que se ha caído:
 - **La ceguera del juez en los muy largos.** Nombró 2 de 6 omisiones en la primera tanda y 5 de
   6 en las dos siguientes de 225.000 caracteres o más.
 
-Lo que está en duda:
+Lo que queda fuera o en duda:
 
-- **Un contrato con 0 de 9.** En `azulsa` ningún revisor cazó ninguno de los sustantivos, y el
-  juez tampoco. O son muy difíciles o no son defectos reales. Los dos validadores los dieron
-  por buenos, pero solo una persona puede zanjarlo. Si no valen, los muy largos pasan de 25/45
-  a 25/36 en sustantivos.
 - **Un contrato fuera.** El de 301.000 caracteres ocupa 8.292 líneas y no cabe en los 12 turnos
   que tienen los revisores. Haiku no llegó a entregar en dos intentos y queda fuera del
   análisis conjunto.
-- **Todo lo demás, por tamaño de muestra.** La unidad es el contrato y hay entre 2 y 9 por
-  longitud. Los intervalos de `ptd pool` remuestrean contratos y son anchos.
+- **Todo, por tamaño de muestra.** La unidad es el contrato y hay entre 2 y 9 por longitud. Los
+  intervalos de `ptd pool` remuestrean contratos y son anchos.
+
+## Auditoría de los huecos con Fable 5.2
+
+Un modelo que no había sido proponente, validador ni revisor repasó los 81 huecos de las cuatro
+bibliotecas, sobre la misma lista ciega con señuelos. No sustituye a una persona: es del mismo
+laboratorio que los revisores.
+
+- **75 de 81 confirmados (93 %), 6 retirados, ninguno dudoso.** Supera el criterio de nueve de
+  cada diez. De 54 señuelos, dio uno por defecto.
+- **Los dos huecos de `azulsa` son defectos reales** según el auditor. Que ningún revisor los
+  cazara (0 de 9) es un fallo de detección, no de validación.
+- **El hueco dudoso de la primera tanda larga, retirado.** Es el de "dos semanas" que pasaba a
+  "tres".
+- **Los validadores fueron algo estrictos.** De las 6 propuestas que habían rechazado, el
+  auditor habría aceptado 3. No se han añadido.
+
+Cifras sin los huecos retirados (`results/20261121-conjunto-auditado.md`, 12 contratos):
+
+| Longitud | Contratos | Haiku | Sonnet | Opus |
+|---|---|---|---|---|
+| Larga, réplica | 6 | 81 % (26/32) | 91 % (29/32) | 91 % (29/32) |
+| Muy larga | 4 | 79 % (26/33) | 82 % (27/33) | 88 % (29/33) |
+| Extra larga | 2 | 100 % (12/12) | 100 % (12/12) | 100 % (12/12) |
+
+| Sustantivos | Haiku | Sonnet | Opus |
+|---|---|---|---|
+| Larga, réplica | 5/8 | 8/8 | 8/8 |
+| Muy larga | 6/13 | 9/13 | 10/13 |
+| Extra larga | 3/3 | 3/3 | 3/3 |
+
+Lo que cambia al auditar:
+
+- **En los largos, Sonnet y Opus cazan todos los sustantivos válidos.** Sus fallos ahí estaban
+  en huecos que no eran defectos claros.
+- **Los tres sustantivos que se le escapan a Opus son de un solo contrato**, `azulsa`. A Sonnet
+  se le escapan esos tres y uno más. Solo Haiku falla sustantivos de forma repartida.
+- **Los formales siguen sin estar al 100 %.** En los largos cada modelo deja pasar 3 de 24.
+- **La primera tanda larga no se puede recalcular entera.** Su carpeta se sobrescribió. Se sabe
+  que el hueco retirado de `niceltd` estaba plantado; no se sabe si lo estaba el de `ritter`.
 
 ## Qué cambia en el plan
 
-1. **El argumento de venta es otro, y es mejor para una auditoría.** No es "los documentos
-   largos rompen a los agentes". Es "en contratos de tamaño real los agentes dejan pasar entre
-   uno de cada diez y uno de cada cuatro defectos plantados, y cuáles depende del documento".
-   Eso solo se sabe midiendo sobre los documentos del cliente.
-2. **Antes que nada, la auditoría humana de los huecos.** Todo el efecto vive en la familia
-   sustantiva, y su validez descansa hoy en dos modelos de la misma familia que los revisores.
+1. **El argumento de venta se estrecha.** Con huecos auditados, lo que se sostiene es esto: un
+   modelo pequeño deja pasar uno de cada cinco defectos plantados en contratos de tamaño real,
+   y hasta el mejor falla en bloque en algún contrato concreto. Cuál, no se sabe de antemano.
+   Eso sigue pidiendo medir sobre los documentos del cliente, pero ya no permite decir que
+   los modelos punteros fallan sustantivos de forma general.
+2. **Falta la auditoría humana.** La de Fable confirma el 93 % de los huecos, pero es un modelo
+   del mismo laboratorio. `library*/audit-rechazados.md` tiene los seis retirados con su
+   motivo, que es lo primero que debería mirar una persona.
 3. **El siguiente experimento manipula dentro del contrato.** Mismo contrato, mismos huecos,
    distinta posición y distinta longitud. Comparar contratos distintos ya ha dado lo que podía.
 4. **La calibración de jueces es un producto propio.** "Ve y no puntúa" y "no añade cobertura"

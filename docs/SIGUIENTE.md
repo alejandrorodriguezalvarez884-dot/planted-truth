@@ -11,9 +11,12 @@ La réplica del 21 de noviembre de 2026 (cifras en `docs/PRODUCTO.md` y en
 que fuera de los contratos cortos no hay techo y que lo que se escapa son los sustantivos. Por
 orden:
 
-- **Auditoría humana de los huecos.** `library*/audit.md`. Empezar por `azulsa`, donde nadie
-  cazó ninguno de los sustantivos (0 de 9). Sin esto no se sabe si el efecto principal mide
-  detección o huecos mal validados.
+- **Auditoría humana de los huecos.** La de Fable 5.2 ya está hecha (`python3 -m ptd gaps jobs
+  audit` y `gaps audited`): 75 de 81 confirmados, incluidos los dos de `azulsa` que nadie cazó.
+  Falta la de una persona. Empezar por `library*/audit-rechazados.md`, los seis que el auditor
+  retiró, y por `azulsa`.
+- **Entender `azulsa`.** Es el único contrato donde Opus falla sustantivos, y los falla todos.
+  Mirar qué tiene: está muy redactado y los pasajes caen en anexos.
 - **Mismo contrato, distinta posición y longitud.** Plantar los mismos huecos en el contrato
   entero y en una versión recortada por secciones enteras, y mover el ancla. Es la única forma
   de separar longitud, posición y contrato.
@@ -32,8 +35,9 @@ y `tools/prep_cuad.py --txt` los prepara. Antes de gastar un subagente, comproba
 ensamblado tiene los bytes esperados y ningún tramo repetido: un trozo mal colocado ya costó dos
 proponentes.
 
-Criterio para seguir con cantidades repetidas: que la auditoría humana dé por buenos al menos
-nueve de cada diez huecos. Si no, se rehace la validación antes de plantar nada más.
+Criterio para seguir con cantidades repetidas: que la auditoría dé por buenos al menos nueve de
+cada diez huecos. La de Fable da 75 de 81. Si la humana baja de ahí, se rehace la validación
+antes de plantar nada más.
 
 ## 1. Validar por simulación el estimador de anclas
 

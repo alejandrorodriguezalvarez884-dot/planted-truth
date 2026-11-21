@@ -26,6 +26,8 @@ from .textutil import locate_quote, normalize_with_map, overlaps
 
 PROPOSER = "proponente"
 VALIDATORS = ["validador-sonnet", "validador-opus"]
+AUDITOR = "auditor"     # un modelo que no ha sido proponente, validador ni revisor
+AUDIT_VERDICTS = ("defect", "not_defect", "unsure")
 MIN_DIST = 300          # caracteres mínimos entre la cifra editable y su ancla
 MAX_DECOYS = 3
 VERDICTS = ("linked", "independent", "unsure")
@@ -518,6 +520,115 @@ def accept(lib):
     with open(_p(lib, "manifest.json"), "w", encoding="utf-8") as fh:
         json.dump(stats, fh, ensure_ascii=False, indent=1)
     return stats
+
+
+# ---------------------------------------------------------------------------- auditoría
+
+def audit_jobs(lib, pending=False, inline=False):
+    """Un trabajo de auditoría por contrato con candidatos. Usa la misma lista ciega, con señuelos."""
+    jobs = []
+    for doc, info in sorted(_cands(lib).items()):
+        if not any(not c["decoy"] for c in info["items"]):
+            continue
+        out = _p(lib, "audit", "out", doc + ".json")
+        if pending and load_audit(out, [c["id"] for c in info["items"]]) is not None:
+            continue
+        jobs.append(_job(AUDITOR, "Job file: %s\nOutput file: %s" % (
+            os.path.abspath(_p(lib, "validate", "in", doc + ".json")), os.path.abspath(out)), inline))
+    return jobs
+
+
+def load_audit(path, ids):
+    """Devuelve {id: (veredicto, motivo)} o None si falta, es inválido o no cubre todos los ids."""
+    obj = _load_json(path)
+    raw = obj.get("items") if isinstance(obj, dict) else obj
+    if not isinstance(raw, list):
+        return None
+    out = {}
+    for it in raw:
+        if isinstance(it, dict) and isinstance(it.get("id"), str):
+            v = str(it.get("verdict", "")).strip().lower().replace(" ", "_")
+            why = it.get("why") if isinstance(it.get("why"), str) else ""
+            out[it["id"]] = (v if v in AUDIT_VERDICTS else "unsure", why)
+    return out if all(i in out for i in ids) else None
+
+
+def _gap_key(doc, g):
+    """Lo que identifica a un hueco dentro de la clave de una tanda."""
+    return (doc, " ".join(g["anchor_text"].split()), " ".join(g["new"].split()))
+
+
+def apply_audit(lib):
+    """Deja en la biblioteca solo los huecos que el auditor confirma. Devuelve el resumen.
+
+    La biblioteca de antes se conserva en `gaps-preaudit.bin`, y lo retirado, con el motivo
+    del auditor, va a `audit-rechazados.md` para que lo lea una persona.
+    """
+    cands = _cands(lib)
+    pre = _p(lib, "sealed", "gaps-preaudit.bin")
+    cur = _p(lib, "sealed", "gaps.bin")
+    if not os.path.exists(pre):
+        seal(unseal(cur), pre)
+    before = unseal(pre)
+    st = {"auditor": AUDITOR, "docs": 0, "docs_missing": 0, "confirmed": 0, "rejected": 0, "unsure": 0,
+          "decoys": 0, "decoys_flagged": 0, "validator_rejects_flagged": [0, 0], "per_doc": {}}
+    after = {"mock": before.get("mock", False), "docs": {}}
+    dropped, md = [], ["# Huecos retirados por la auditoría", "",
+                       "Lo que el auditor no dio por defecto claro, con su motivo. Contiene la clave.", ""]
+    for doc, entry in sorted(before["docs"].items()):
+        items = cands.get(doc, {}).get("items", [])
+        verd = load_audit(_p(lib, "audit", "out", doc + ".json"), [c["id"] for c in items])
+        if not entry["gaps"]:
+            after["docs"][doc] = entry
+            continue
+        if verd is None:
+            st["docs_missing"] += 1
+            after["docs"][doc] = entry      # sin auditar se queda como estaba
+            continue
+        st["docs"] += 1
+        accepted = {g["id"] for g in entry["gaps"]}
+        for c in items:
+            v = verd[c["id"]][0]
+            if c["decoy"]:
+                st["decoys"] += 1
+                st["decoys_flagged"] += v == "defect"
+            elif c["id"] not in accepted:
+                st["validator_rejects_flagged"][0] += v == "defect"
+                st["validator_rejects_flagged"][1] += 1
+        keep = []
+        for g in entry["gaps"]:
+            v, why = verd[g["id"]]
+            st[{"defect": "confirmed", "not_defect": "rejected", "unsure": "unsure"}[v]] += 1
+            if v == "defect":
+                keep.append(g)
+            else:
+                dropped.append(list(_gap_key(doc, g)))
+                md += ["## `%s` (%s): %s" % (doc, g["id"], "no es defecto" if v == "not_defect" else "dudoso"),
+                       "", "- Qué cantidad: %s" % (g["what"] or "(sin descripción)"),
+                       "- Pasaje: «%s»" % g["passage"],
+                       "- Cambio: «%s» pasaría a ser «%s»" % (" ".join(g["orig"].split()), " ".join(g["new"].split())),
+                       "- Ancla, a %d caracteres: «%s»" % (g["dist"], g["anchor_text"]),
+                       "- Motivo del auditor: %s" % why, ""]
+        st["per_doc"][doc] = (len(keep), len(entry["gaps"]))
+        after["docs"][doc] = {"sha": entry["sha"], "gaps": keep}
+    seal(after, cur)
+    seal({"dropped": dropped}, _p(lib, "sealed", "audit.bin"))
+    with open(_p(lib, "audit-rechazados.md"), "w", encoding="utf-8") as fh:
+        fh.write("\n".join(md) + "\n")
+    mpath = _p(lib, "manifest.json")
+    with open(mpath, encoding="utf-8") as fh:
+        manifest = json.load(fh)
+    manifest["audit"] = {k: v for k, v in st.items() if k != "per_doc"}
+    manifest["accepted"] = sum(len(d["gaps"]) for d in after["docs"].values())
+    with open(mpath, "w", encoding="utf-8") as fh:
+        json.dump(manifest, fh, ensure_ascii=False, indent=1)
+    return st
+
+
+def audit_dropped(lib):
+    """Huecos que la auditoría retiró, como claves (contrato, ancla, valor nuevo)."""
+    path = _p(lib, "sealed", "audit.bin")
+    return {tuple(x) for x in unseal(path)["dropped"]} if os.path.exists(path) else set()
 
 
 def load_library(lib):

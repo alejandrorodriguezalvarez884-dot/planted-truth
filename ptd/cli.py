@@ -281,7 +281,10 @@ def _gap_stats(st):
 def cmd_pool(a):
     for w in a.works:
         _score(w, _manifest(w))   # deja la puntuación al día antes de juntar
-    text = pool.build(a.works)
+    dropped = set()
+    for lib in a.libraries or []:
+        dropped |= gaps_mod.audit_dropped(lib)
+    text = pool.build(a.works, dropped)
     if a.out:
         with open(a.out, "w", encoding="utf-8") as fh:
             fh.write(text)
@@ -294,6 +297,7 @@ def cmd_gaps(a):
     docs = plant.load_docs(a.contracts)
     if a.action == "jobs":
         jobs = (gaps_mod.propose_jobs(lib, docs, a.contracts, a.pending, a.inline) if a.what == "propose"
+                else gaps_mod.audit_jobs(lib, a.pending, a.inline) if a.what == "audit"
                 else gaps_mod.validate_jobs(lib, a.pending, a.inline))
         print(json.dumps(jobs, ensure_ascii=False, indent=1))
         print("# %d trabajos (%s)" % (len(jobs), "pendientes" if a.pending else "todos"), file=sys.stderr)
@@ -312,6 +316,19 @@ def cmd_gaps(a):
     elif a.action == "accept":
         _gap_stats(gaps_mod.accept(lib))
         print("Siguiente: python3 -m ptd gaps audit, y después python3 -m ptd plant ...")
+    elif a.action == "audited":
+        st = gaps_mod.apply_audit(lib)
+        tot = st["confirmed"] + st["rejected"] + st["unsure"]
+        print("Auditados %d huecos de %d contratos: %d confirmados, %d no son defecto, %d dudosos." % (
+            tot, st["docs"], st["confirmed"], st["rejected"], st["unsure"]))
+        print("Señuelos que el auditor dio por defecto: %d/%d." % (st["decoys_flagged"], st["decoys"]))
+        print("Propuestas que los validadores habían rechazado y el auditor da por defecto: %d/%d." %
+              tuple(st["validator_rejects_flagged"]))
+        for doc, (k, n) in sorted(st["per_doc"].items()):
+            print("  %-50s %d/%d confirmados" % (doc[:50], k, n))
+        if st["docs_missing"]:
+            print("Contratos sin auditar: %d (python3 -m ptd gaps jobs audit --pending)" % st["docs_missing"])
+        print("Lo retirado, con el motivo, está en %s. Contiene la clave." % os.path.join(lib, "audit-rechazados.md"))
     elif a.action == "audit":
         text, n, tot = gaps_mod.audit(lib, a.n)
         path = os.path.join(lib, "audit.md")
@@ -384,18 +401,20 @@ def main(argv=None):
     s = sub.add_parser("pool", help="análisis conjunto de varias tandas, por contrato")
     s.add_argument("works", nargs="+", help="carpetas de tanda (work-...)")
     s.add_argument("--out", help="guarda el resultado en este fichero")
+    s.add_argument("--libraries", nargs="*", help="bibliotecas auditadas: sus huecos retirados no cuentan")
     s.set_defaults(fn=cmd_pool)
 
     s = sub.add_parser("gaps", help="biblioteca de huecos sustantivos: proponer, validar, aceptar")
     g = s.add_subparsers(dest="action", required=True)
     x = g.add_parser("jobs", help="trabajos para subagentes (JSON)")
-    x.add_argument("what", choices=["propose", "validate"])
+    x.add_argument("what", choices=["propose", "validate", "audit"])
     x.add_argument("--pending", action="store_true")
     x.add_argument("--inline", action="store_true",
                    help="para sesiones que no tienen cargados los agentes: usa general-purpose "
                         "con las instrucciones dentro del prompt")
     g.add_parser("ingest", help="lee las propuestas y prepara la validación")
     g.add_parser("accept", help="acepta los huecos que todos los validadores confirman")
+    g.add_parser("audited", help="aplica la auditoría: se quedan los huecos que el auditor confirma")
     x = g.add_parser("audit", help="escribe una muestra para revisión humana")
     x.add_argument("--n", type=int, default=12)
     g.add_parser("status", help="resumen de la biblioteca")
