@@ -480,3 +480,6 @@ def test_reliability_across_passes(tmp_path):
     rows = [l for l in text.split("## Defectos plantados")[1].split("##")[0].split("\n") if l.startswith("| haiku")]
     cells = [c.strip() for c in rows[0].split("|")]
     assert cells[5] == "0", "con pasadas idénticas ninguna celda puede salir 'a veces'"
+    cost = [l for l in text.split("## Lo que hay que leer")[1].split("##")[0].split("\n") if l.startswith("| haiku")]
+    c = [x.strip() for x in cost[0].split("|")]
+    assert c[2] == c[4] and c[3] == c[5], "con pasadas idénticas la unión no añade hallazgos"

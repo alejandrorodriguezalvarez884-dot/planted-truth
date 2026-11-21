@@ -26,9 +26,10 @@ orden:
   coinciden tanto como dos pasadas del mismo. A partir de aquí cada tanda lleva tres pasadas
   (`recap --max-findings 12 --tag r2` y `r3`, después `python3 -m ptd reliability`). Falta que
   `plant` las prepare de una vez y que el informe dé "siempre, a veces, nunca" por defecto.
-- **Coste de repetir y juntar.** La unión de tres pasadas caza unos 3 o 4 defectos más de 38
-  que una sola. Falta contar cuántos hallazgos distintos tiene que leer una persona al
-  juntarlas y cuántos de ellos son falsos.
+- **Qué son los hallazgos de más al juntar pasadas.** La unión de tres pasadas caza unos 3 o 4
+  defectos más de 38 que una sola y pide leer 14 o 15 hallazgos por contrato en vez de 10 u
+  11. De los que no señalan nada plantado no se sabe cuántos son defectos reales del original
+  y cuántos falsos: hace falta una persona o un juez ya calibrado sobre una muestra.
 - **El control que Opus señala siempre.** Uno de los 23 pasajes sin editar lo señala Opus en
   las tres pasadas. Si es un defecto real del contrato original, ese pasaje no vale como
   control.

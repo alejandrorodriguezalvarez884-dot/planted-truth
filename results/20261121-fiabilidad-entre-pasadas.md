@@ -55,6 +55,16 @@ De 38 defectos plantados, 24 los cazan los tres modelos en todas las pasadas, 30
 | sonnet | 32.7/38 | 36/38 |
 | opus | 30.3/38 | 33/38 |
 
+## Lo que hay que leer al juntar pasadas
+
+Hallazgos por variante. "Otros" son los que no señalan ningún defecto plantado: pueden ser defectos reales del contrato original o falsos, aquí no se distingue.
+
+| Modelo | Una pasada: hallazgos | Una pasada: otros | Unión: hallazgos distintos | Unión: otros |
+|---|---|---|---|---|
+| haiku | 9.8 | 6.1 | 15.1 | 10.5 |
+| sonnet | 10.9 | 6.6 | 13.9 | 9.1 |
+| opus | 11.5 | 7.5 | 15.2 | 10.6 |
+
 ## Por contrato, defectos plantados: cazados en cada pasada
 
 | Contrato | haiku | sonnet | opus |

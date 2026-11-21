@@ -10,8 +10,9 @@ import os
 import random
 from collections import defaultdict
 
-from .score import observations
+from .score import MAX_FINDINGS, load_findings, match, observations
 from .seal import unseal
+from .textutil import locate_quote, normalize, normalize_with_map, overlaps
 
 ARMS = [(0, 60000, "corta"), (60000, 200000, "larga"), (200000, 260000, "muy larga"),
         (260000, 10 ** 9, "extra larga")]
@@ -263,6 +264,65 @@ def compare(base, other, audit_dropped=()):
     return "\n".join(L) + "\n"
 
 
+def union_cost(works, keep):
+    """Qué hay que leer al juntar pasadas: hallazgos por pasada y hallazgos distintos en la unión.
+
+    `keep` son las celdas (variante, modelo) con dos pasadas o más. Dos hallazgos son el mismo
+    si sus citas se pisan en el texto o, cuando no se localizan, si la cita es idéntica.
+    """
+    per = defaultdict(list)                       # (vid, modelo) -> una lista de hallazgos por pasada
+    for work in works:
+        with open(os.path.join(work, "manifest.json"), encoding="utf-8") as fh:
+            m = json.load(fh)
+        key = unseal(os.path.join(work, "sealed", "key.bin"))["variants"]
+        for agent in m["reviewers"]:
+            for vid, info in key.items():
+                if (vid, _model(agent)) not in keep:
+                    continue
+                fs, status = load_findings(os.path.join(work, "reviews", agent, vid + ".json"),
+                                           m.get("max_findings", MAX_FINDINGS))
+                if status != "ok":
+                    continue
+                with open(os.path.join(work, "variants", vid + ".txt"), encoding="utf-8") as fh:
+                    vtext = fh.read()
+                vnorm, vidx = normalize_with_map(vtext)
+                hits = match(vtext, [x for x in info["slots"] if x["planted"]], fs)[0]
+                good = {i for v in hits.values() for i in v}
+                per[(vid, _model(agent))].append([
+                    {"spans": locate_quote(vnorm, vidx, f["quote"])[0], "quote": normalize(f["quote"]),
+                     "hit": i in good} for i, f in enumerate(fs)])
+    out = {}
+    for (vid, model), passes in per.items():
+        flat = [f for p in passes for f in p]
+        parent = list(range(len(flat)))
+
+        def find(i):
+            while parent[i] != i:
+                parent[i] = parent[parent[i]]
+                i = parent[i]
+            return i
+
+        for i in range(len(flat)):
+            for j in range(i):
+                a, b = flat[i], flat[j]
+                same = any(overlaps(x, y) for x in a["spans"] for y in b["spans"]) or (
+                    not a["spans"] and not b["spans"] and a["quote"] and a["quote"] == b["quote"])
+                if same:
+                    parent[find(i)] = find(j)
+        groups = defaultdict(list)
+        for i, f in enumerate(flat):
+            groups[find(i)].append(f)
+        o = out.setdefault(model, {"reviews": 0, "variants": 0, "found": 0, "other": 0,
+                                   "u_all": 0, "u_other": 0})
+        o["reviews"] += len(passes)
+        o["variants"] += 1
+        o["found"] += len(flat)
+        o["other"] += sum(not f["hit"] for f in flat)
+        o["u_all"] += len(groups)
+        o["u_other"] += sum(not any(f["hit"] for f in g) for g in groups.values())
+    return out
+
+
 def reliability(works, audit_dropped=()):
     """Varias pasadas del mismo instrumento sobre las mismas variantes: cuánto cambia el resultado."""
     obs = load(works, audit_dropped)[0]
@@ -342,6 +402,20 @@ def reliability(works, audit_dropped=()):
         fl = [c[m] for c in planted.values() if m in c]
         L.append("| %s | %.1f/%d | %d/%d |" % (m, sum(sum(f) / len(f) for f in fl), len(fl),
                                               sum(any(f) for f in fl), len(fl)))
+    L.append("")
+
+    cost = union_cost(works, {(k[0], k[2]) for k in cells})
+    L += ["## Lo que hay que leer al juntar pasadas", "",
+          "Hallazgos por variante. \"Otros\" son los que no señalan ningún defecto plantado: pueden "
+          "ser defectos reales del contrato original o falsos, aquí no se distingue.", "",
+          "| Modelo | Una pasada: hallazgos | Una pasada: otros | Unión: hallazgos distintos | "
+          "Unión: otros |", "|---|---|---|---|---|"]
+    for m in models:
+        c = cost.get(m)
+        if c:
+            L.append("| %s | %.1f | %.1f | %.1f | %.1f |" % (
+                m, c["found"] / c["reviews"], c["other"] / c["reviews"],
+                c["u_all"] / c["variants"], c["u_other"] / c["variants"]))
     L.append("")
 
     L += ["## Por contrato, defectos plantados: cazados en cada pasada", "",

@@ -131,8 +131,10 @@ Lo que cambia al auditar:
   es un punto ciego estable suyo y no un problema del hueco.
 - **Repetir y juntar sube la detección.** Quedándose con lo que caza alguna de las tres
   pasadas, Sonnet pasa de 32,7 a 36 de 38, Haiku de 28,7 a 33 y Opus de 30,3 a 33. En los
-  controles sin editar la unión señala 1 de 23 con cada modelo. No está medido cuántos
-  hallazgos de más hay que leer.
+  controles sin editar la unión señala 1 de 23 con cada modelo. El precio es leer más: de
+  unos 10 u 11 hallazgos por contrato en una pasada a 14 o 15 distintos en la unión, y los que
+  no señalan nada plantado pasan de 6 o 7 a 9 o 10. La cuenta de distintos es un máximo,
+  porque dos hallazgos sobre lo mismo con citas que no se pisan cuentan como dos.
 - **Los controles apenas dan falsas alarmas y son estables.** Entre 1 y 3 señalados de 69 por
   modelo. Opus señala el mismo control en las tres pasadas, lo que apunta a un defecto real
   del contrato original más que a ruido; tiene que mirarlo una persona.
@@ -159,7 +161,8 @@ Lo que cambia al auditar:
    un punto ciego que se repite. Una diferencia de dos o tres defectos en una sola pasada no
    distingue a un agente de otro y no debe aparecer como ranking.
 5. **Repetir y juntar es una recomendación que ya se puede dar.** Tres pasadas del mismo
-   revisor recuperan unos 3 o 4 defectos de 38 frente a una sola. Falta medir el coste en hallazgos que leer.
+   revisor recuperan unos 3 o 4 defectos de 38 frente a una sola, a cambio de leer un 30 a
+   50 % más de hallazgos.
 6. **La calibración de jueces es un producto propio.** "Ve y no puntúa" y "no añade cobertura"
    se repiten en todas las tandas y no dependen de qué revisor falle.
 7. **El estimador de anclas baja.** Es investigación y no bloquea ninguna venta.
