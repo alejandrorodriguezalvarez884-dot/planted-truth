@@ -16,13 +16,22 @@ orden:
   Falta la de una persona. Empezar por `library*/audit-rechazados.md`, los seis que el auditor
   retiró, y por `azulsa`.
 - **Entender `azulsa`.** El tope de 12 hallazgos no lo explica: con tope 30 y sitio de sobra,
-  Opus sigue sin cazar sus sustantivos (`results/20261121-tope-12-frente-a-30.md`). Es el
-  único contrato donde falla en bloque y el auditor da los huecos por buenos. Alguien que no
-  vaya a revisar ni a orquestar tiene que leer esos dos huecos y decir qué tienen.
-- **Medir el ruido entre pasadas.** Al repetir ocho variantes, hasta 7 de 38 defectos cambiaron
-  de resultado con el mismo modelo. Hacen falta dos o tres pasadas por variante para saber
-  cuánta diferencia entre agentes es señal. `recap` sirve tal cual, con los revisores de
-  siempre y el mismo tope.
+  Opus sigue sin cazar sus sustantivos (`results/20261121-tope-12-frente-a-30.md`). Tampoco
+  es que sean incazables: en tres pasadas, Opus y Haiku sacan 0 de 9 y Sonnet 4 de 9, con los
+  tres cazados en la tercera (`results/20261121-fiabilidad-entre-pasadas.md`). Alguien que no
+  vaya a revisar ni a orquestar tiene que leer esos huecos y decir qué tienen para que Opus
+  no los vea nunca.
+- **Pasadas repetidas como parte del instrumento.** El ruido ya está medido en ocho variantes:
+  entre 4 y 8 de 38 defectos cambian de resultado con el mismo modelo, y dos modelos distintos
+  coinciden tanto como dos pasadas del mismo. A partir de aquí cada tanda lleva tres pasadas
+  (`recap --max-findings 12 --tag r2` y `r3`, después `python3 -m ptd reliability`). Falta que
+  `plant` las prepare de una vez y que el informe dé "siempre, a veces, nunca" por defecto.
+- **Coste de repetir y juntar.** La unión de tres pasadas caza unos 3 o 4 defectos más de 38
+  que una sola. Falta contar cuántos hallazgos distintos tiene que leer una persona al
+  juntarlas y cuántos de ellos son falsos.
+- **El control que Opus señala siempre.** Uno de los 23 pasajes sin editar lo señala Opus en
+  las tres pasadas. Si es un defecto real del contrato original, ese pasaje no vale como
+  control.
 - **Mismo contrato, distinta posición y longitud.** Plantar los mismos huecos en el contrato
   entero y en una versión recortada por secciones enteras, y mover el ancla. Es la única forma
   de separar longitud, posición y contrato.

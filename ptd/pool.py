@@ -279,7 +279,7 @@ def reliability(works, audit_dropped=()):
     def block(title, pred):
         L.extend(["## " + title, "",
                   "| Modelo | Celdas | Siempre cazado | Nunca cazado | A veces | Detección media | "
-                  "Mejor y peor pasada |", "|---|---|---|---|---|---|---|"])
+                  "Pasada a pasada |", "|---|---|---|---|---|---|---|"])
         for m in models:
             sel = {k: v for k, v in cells.items() if k[2] == m and pred(v[0])}
             if not sel:
@@ -288,21 +288,61 @@ def reliability(works, audit_dropped=()):
             never = sum(not any(o["flagged"] for o in v) for v in sel.values())
             tot = sum(len(v) for v in sel.values())
             hit = sum(o["flagged"] for v in sel.values() for o in v)
-            per_run = defaultdict(lambda: [0, 0])
+            # la pasada es el orden en que se dieron las tandas: la k-ésima que contiene la variante
+            per_pass = defaultdict(lambda: [0, 0])
             for v in sel.values():
-                for o in v:
-                    per_run[o["run"]][0] += o["flagged"]
-                    per_run[o["run"]][1] += 1
-            rates = sorted(k / n for k, n in per_run.values() if n)
-            L.append("| %s | %d | %d | %d | %d | %d %% (%s) | %d %% y %d %% |" % (
+                for i, o in enumerate(v):
+                    per_pass[i][0] += o["flagged"]
+                    per_pass[i][1] += 1
+            L.append("| %s | %d | %d | %d | %d | %d %% (%s) | %s |" % (
                 m, len(sel), always, never, len(sel) - always - never, round(100 * hit / tot), _fmt(hit, tot),
-                round(100 * rates[-1]), round(100 * rates[0])))
+                ", ".join(_fmt(*per_pass[i]) for i in sorted(per_pass))))
         L.append("")
 
     block("Defectos plantados", lambda o: o["planted"])
     block("Solo sustantivos", lambda o: o["planted"] and o["family"] == "sub")
     block("Solo formales", lambda o: o["planted"] and o["family"] != "sub")
     block("Controles sin editar", lambda o: not o["planted"])
+
+    # ¿se parecen más dos pasadas del mismo modelo que dos modelos distintos?
+    planted = defaultdict(dict)
+    for (vid, slot, m), v in cells.items():
+        if v[0]["planted"]:
+            planted[(vid, slot)][m] = [o["flagged"] for o in v]
+
+    def agree(pairs):
+        same = tot = 0
+        for a, b in pairs:
+            same += a == b
+            tot += 1
+        return "%d %% (%s)" % (round(100 * same / tot), _fmt(same, tot)) if tot else "n/d"
+
+    L += ["## Mismo modelo frente a modelo distinto", "",
+          "Acuerdo celda a celda sobre los defectos plantados: cuántas veces dos lecturas del mismo "
+          "defecto dan el mismo resultado.", "",
+          "| Comparación | Acuerdo |", "|---|---|"]
+    for m in models:
+        L.append("| %s con %s, dos pasadas distintas | %s |" % (m, m, agree(
+            (f[i], f[j]) for c in planted.values() for f in [c.get(m, [])]
+            for i in range(len(f)) for j in range(i + 1, len(f)))))
+    for i, a in enumerate(models):
+        for b in models[i + 1:]:
+            L.append("| %s con %s, misma pasada | %s |" % (a, b, agree(
+                (x, y) for c in planted.values() if a in c and b in c for x, y in zip(c[a], c[b]))))
+    every = [c for c in planted.values() if all(m in c for m in models)]
+    none = sum(not any(any(c[m]) for m in models) for c in every)
+    allways = sum(all(all(c[m]) for m in models) for c in every)
+    some = sum(all(any(c[m]) for m in models) for c in every)
+    L += ["", "De %d defectos plantados, %d los cazan los tres modelos en todas las pasadas, %d los caza "
+          "cada modelo al menos una vez y %d no los caza ninguno en ninguna pasada." % (
+              len(every), allways, some, none), ""]
+    L.append("| Modelo | Una pasada, de media | Alguna de las pasadas |")
+    L.append("|---|---|---|")
+    for m in models:
+        fl = [c[m] for c in planted.values() if m in c]
+        L.append("| %s | %.1f/%d | %d/%d |" % (m, sum(sum(f) / len(f) for f in fl), len(fl),
+                                              sum(any(f) for f in fl), len(fl)))
+    L.append("")
 
     L += ["## Por contrato, defectos plantados: cazados en cada pasada", "",
           "| Contrato | " + " | ".join(models) + " |", "|---|" + "---|" * len(models)]

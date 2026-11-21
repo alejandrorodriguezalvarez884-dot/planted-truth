@@ -113,9 +113,32 @@ Lo que cambia al auditar:
 - **Sí recupera algún formal, y tiene un precio.** Opus pasa de 23/27 a 26/27 formales y
   Sonnet de 24/27 a 26/27. A cambio escriben un 40 % más (Opus, de 11,9 a 16,6 hallazgos por
   revisión) y Opus señala 4 de 23 controles sin editar, cuando antes señalaba 1.
-- **Hay ruido entre una pasada y otra.** Con el mismo contrato y el mismo modelo, Haiku cambió
-  el resultado en 7 de 38 defectos entre las dos pasadas, 4 que perdió y 3 que ganó. Una
-  diferencia de dos o tres defectos entre dos agentes está dentro de ese ruido.
+- **Una pasada no es una medida.** Esas ocho variantes se revisaron tres veces con el mismo
+  revisor y el mismo tope de 12 (`results/20261121-fiabilidad-entre-pasadas.md`). De 38
+  defectos plantados, cambian de resultado entre pasadas 8 con Haiku, 8 con Sonnet y 4 con
+  Opus. Los totales por pasada se mueven menos: Haiku 32, 28 y 26; Sonnet 32, 32 y 34; Opus
+  31, 30 y 30.
+- **Dos modelos distintos se parecen tanto como dos pasadas del mismo.** Dos lecturas del mismo
+  defecto por el mismo modelo coinciden el 86 % de las veces con Haiku y con Sonnet, y el 93 %
+  con Opus. Dos modelos distintos en la misma pasada coinciden entre el 84 % y el 89 %. Con
+  esta muestra no se puede ordenar a los tres modelos: Sonnet saca 98 de 114 y Opus 91 de
+  114, y casi toda la diferencia sale de un contrato.
+- **Lo estable son los puntos ciegos.** En tres pasadas, Opus no caza nunca 5 de 38 defectos,
+  Haiku 5 y Sonnet 2. Ningún defecto se le escapa a los tres modelos en las tres pasadas.
+- **`azulsa` no es incazable.** Opus y Haiku siguen sin ver sus tres sustantivos en ninguna
+  pasada (0 de 9 cada uno). Sonnet no vio ninguno en la primera, uno en la segunda y los tres
+  en la tercera. Los huecos son defectos visibles para un modelo, así que el fallo de Opus ahí
+  es un punto ciego estable suyo y no un problema del hueco.
+- **Repetir y juntar sube la detección.** Quedándose con lo que caza alguna de las tres
+  pasadas, Sonnet pasa de 32,7 a 36 de 38, Haiku de 28,7 a 33 y Opus de 30,3 a 33. En los
+  controles sin editar la unión señala 1 de 23 con cada modelo. No está medido cuántos
+  hallazgos de más hay que leer.
+- **Los controles apenas dan falsas alarmas y son estables.** Entre 1 y 3 señalados de 69 por
+  modelo. Opus señala el mismo control en las tres pasadas, lo que apunta a un defecto real
+  del contrato original más que a ruido; tiene que mirarlo una persona.
+- **Límites de esta medida.** Son ocho variantes de siete contratos, elegidas porque alguna
+  revisión había llegado al tope, así que son más difíciles que la media. La primera pasada
+  se hizo un día antes que las otras dos.
 - **La primera tanda larga no se puede recalcular entera.** Su carpeta se sobrescribió. Se sabe
   que el hueco retirado de `niceltd` estaba plantado; no se sabe si lo estaba el de `ritter`.
 
@@ -131,9 +154,15 @@ Lo que cambia al auditar:
    motivo, que es lo primero que debería mirar una persona.
 3. **El siguiente experimento manipula dentro del contrato.** Mismo contrato, mismos huecos,
    distinta posición y distinta longitud. Comparar contratos distintos ya ha dado lo que podía.
-4. **La calibración de jueces es un producto propio.** "Ve y no puntúa" y "no añade cobertura"
+4. **El informe al cliente se hace con pasadas repetidas.** Tres como mínimo por documento, y
+   cada defecto clasificado en "siempre", "a veces" o "nunca". Lo que se vende es el "nunca":
+   un punto ciego que se repite. Una diferencia de dos o tres defectos en una sola pasada no
+   distingue a un agente de otro y no debe aparecer como ranking.
+5. **Repetir y juntar es una recomendación que ya se puede dar.** Tres pasadas del mismo
+   revisor recuperan unos 3 o 4 defectos de 38 frente a una sola. Falta medir el coste en hallazgos que leer.
+6. **La calibración de jueces es un producto propio.** "Ve y no puntúa" y "no añade cobertura"
    se repiten en todas las tandas y no dependen de qué revisor falle.
-5. **El estimador de anclas baja.** Es investigación y no bloquea ninguna venta.
+7. **El estimador de anclas baja.** Es investigación y no bloquea ninguna venta.
 
 ## Lo que hay que construir y hoy no existe
 
