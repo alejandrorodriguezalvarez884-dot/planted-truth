@@ -15,14 +15,14 @@ orden:
   audit` y `gaps audited`): 75 de 81 confirmados, incluidos los dos de `azulsa` que nadie cazó.
   Falta la de una persona. Empezar por `library*/audit-rechazados.md`, los seis que el auditor
   retiró, y por `azulsa`.
-- **Comprobar si el tope de 12 hallazgos explica los fallos de Opus.** Está preparado: ocho
-  variantes en las que alguna revisión llegó al tope, repetidas con `revisor30-*` en las
-  carpetas `work-*-30`. Son 24 revisiones. Lanzarlas con `python3 -m ptd --work work-X-30 jobs
-  reviews` y comparar con `python3 -m ptd compare --base work-largos2 work-muy-largos1
-  work-muy-largos2 work-extra-largos --other work-largos2-30 work-muy-largos1-30
-  work-muy-largos2-30 work-extra-largos-30 --libraries library-largos library-muy-largos
-  library-extra-largos`. Incluye las dos variantes de `azulsa`, el contrato donde nadie caza
-  los sustantivos.
+- **Entender `azulsa`.** El tope de 12 hallazgos no lo explica: con tope 30 y sitio de sobra,
+  Opus sigue sin cazar sus sustantivos (`results/20261121-tope-12-frente-a-30.md`). Es el
+  único contrato donde falla en bloque y el auditor da los huecos por buenos. Alguien que no
+  vaya a revisar ni a orquestar tiene que leer esos dos huecos y decir qué tienen.
+- **Medir el ruido entre pasadas.** Al repetir ocho variantes, hasta 7 de 38 defectos cambiaron
+  de resultado con el mismo modelo. Hacen falta dos o tres pasadas por variante para saber
+  cuánta diferencia entre agentes es señal. `recap` sirve tal cual, con los revisores de
+  siempre y el mismo tope.
 - **Mismo contrato, distinta posición y longitud.** Plantar los mismos huecos en el contrato
   entero y en una versión recortada por secciones enteras, y mover el ancla. Es la única forma
   de separar longitud, posición y contrato.
