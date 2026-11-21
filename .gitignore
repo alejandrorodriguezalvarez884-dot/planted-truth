@@ -2,3 +2,5 @@ work*/
 __pycache__/
 *.pyc
 .pytest_cache/
+auditoria/index.html
+auditoria/notas-humanas.md

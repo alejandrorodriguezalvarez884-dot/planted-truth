@@ -626,9 +626,13 @@ def apply_audit(lib):
 
 
 def audit_dropped(lib):
-    """Huecos que la auditoría retiró, como claves (contrato, ancla, valor nuevo)."""
-    path = _p(lib, "sealed", "audit.bin")
-    return {tuple(x) for x in unseal(path)["dropped"]} if os.path.exists(path) else set()
+    """Huecos que la auditoría, de modelo o humana, retiró, como claves (contrato, ancla, valor nuevo)."""
+    out = set()
+    for name in ("audit.bin", "human.bin"):      # el auditor y, si la hay, la persona
+        path = _p(lib, "sealed", name)
+        if os.path.exists(path):
+            out |= {tuple(x) for x in unseal(path)["dropped"]}
+    return out
 
 
 def load_library(lib):

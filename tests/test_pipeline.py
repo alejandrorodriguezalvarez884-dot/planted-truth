@@ -483,3 +483,37 @@ def test_reliability_across_passes(tmp_path):
     cost = [l for l in text.split("## Lo que hay que leer")[1].split("##")[0].split("\n") if l.startswith("| haiku")]
     c = [x.strip() for x in cost[0].split("|")]
     assert c[2] == c[4] and c[3] == c[5], "con pasadas idénticas la unión no añade hallazgos"
+
+
+def test_human_audit_page_and_code(tmp_path):
+    import base64
+    from ptd import humana
+    lib, out = str(tmp_path / "library"), str(tmp_path / "auditoria")
+    with contextlib.redirect_stdout(io.StringIO()) as buf:
+        cli.main(["--library", lib, "--contracts", DOCS, "mock", "gaps"])
+        cli.main(["humana", "build", "--pairs", "%s=%s" % (lib, DOCS), "--out", out])
+    html = open(os.path.join(out, "index.html"), encoding="utf-8").read()
+    blob = html.split('atob("')[1].split('"')[0]
+    data = json.loads(base64.b64decode(blob).decode("utf-8"))
+    index = unseal(os.path.join(out, "items.bin"))
+    n = len(data["items"])
+    assert n == len(index["items"]) > 0 and data["hash"] == index["hash"]
+    assert all("key" not in it for it in data["items"]), "la página no necesita la clave de emparejado"
+    first = data["items"][0]
+    assert first["orig"] and first["new"] and first["ahit"] and first["pre"], "cifra, edición, ancla y contexto"
+    assert first["ahit"] not in html and first["pre"][-40:] not in html, "la clave no va en claro en el HTML"
+    notes = base64.urlsafe_b64encode(json.dumps({"0": "no liga: ñ"}).encode("utf-8")).decode().rstrip("=")
+    code = "%s.%s.n%s-.%s" % (humana.PREFIX, data["hash"], "d" * (n - 2), notes)
+    assert gaps.audit_dropped(lib) == set()
+    with contextlib.redirect_stdout(io.StringIO()) as buf:
+        cli.main(["humana", "apply", "--pairs", "%s=%s" % (lib, DOCS), "--out", out, "--code", code])
+    assert "%d de %d tarjetas contestadas, 1 con nota" % (n - 1, n) in buf.getvalue()
+    assert gaps.audit_dropped(lib) == {tuple(index["items"][0]["key"])}, "lo que la persona rechaza deja de contar"
+    assert "no liga: ñ" in open(os.path.join(out, "notas-humanas.md"), encoding="utf-8").read()
+    for bad in ("XX.%s.%s" % (data["hash"], "d" * n), "%s.00000000.%s" % (humana.PREFIX, "d" * n),
+                "%s.%s.%s" % (humana.PREFIX, data["hash"], "d" * (n - 1))):
+        try:
+            humana.parse(bad) and humana.apply(bad, out, [(lib, DOCS)])
+            assert False, "tenía que rechazar el código"
+        except ValueError:
+            pass

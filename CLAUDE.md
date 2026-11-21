@@ -68,6 +68,14 @@ entran los contratos que tienen algún hueco (`plant --no-sub` la ignora). Para 
    confirma y guarda lo retirado, con el motivo, en `library/audit-rechazados.md`.
 6. `python3 -m ptd gaps audit` deja en `library/audit.md` una muestra para que la revise el
    usuario. Ni esa ni la de rechazados las abras tú.
+7. Auditoría humana desde el móvil: `python3 -m ptd humana build --pairs
+   library=data/contracts library-largos=data/contracts-largos ... --works work-a work-a-r2 ...`
+   escribe `auditoria/index.html`, una tarjeta por hueco con tres botones, y se la mandas al
+   usuario con SendUserFile. No la abras ni le hagas capturas: lleva la clave. Para probar
+   cambios en la página, genera una con `mock gaps` en una carpeta temporal. El usuario pega
+   en el chat un código `PTDAUD1...` y tú lo aplicas con `python3 -m ptd humana apply --pairs
+   ... --code CÓDIGO`: da recuentos, y lo que la persona no da por defecto deja de contar en
+   `pool`, `compare` y `reliability` con `--libraries`. No abras `auditoria/notas-humanas.md`.
 
 Los pasos 1, 3 y 5 siguen las reglas 3 y 4 y admiten `--pending`. Si la sesión arrancó antes de
 que existieran esos agentes y la herramienta Agent no los reconoce, añade `--inline`: da
@@ -91,7 +99,8 @@ no cambia la regla 2: no las abras.
   de huecos sustantivos y reescritura de cantidades. `ptd/score.py`: emparejado
   de hallazgos con huecos. `ptd/pairs.py`: versiones orig, minus, plus y swap para el juez.
   `ptd/judge.py`: análisis de veredictos. `ptd/report.py`: informe. `ptd/mock.py`: agentes
-  simulados. `ptd/seal.py`: el sobre.
+  simulados. `ptd/seal.py`: el sobre. `ptd/humana.py`: página de auditoría humana y su código
+  de vuelta.
 - `.claude/agents/`: `revisor-{haiku,sonnet,opus}`, `juez-{haiku,sonnet,opus}`, `proponente`,
   `validador-{sonnet,opus}`, `auditor` y `revisor30-{haiku,sonnet,opus}`, que son los revisores
   con tope de 30 hallazgos en vez de 12. Para repetir una tanda con ellos sobre las mismas

@@ -15,7 +15,7 @@ import tempfile
 
 from . import gaps as gaps_mod
 from . import judge as judge_mod
-from . import mock, pairs as pairs_mod, plant, pool, report, score
+from . import humana, mock, pairs as pairs_mod, plant, pool, report, score
 from .seal import seal, unseal
 
 PRESETS = {
@@ -346,6 +346,46 @@ def cmd_reliability(a):
     print(text)
 
 
+def _pairs(a):
+    out = []
+    for spec in a.pairs or ["%s=%s" % (a.library, a.contracts)]:
+        lib, _, docs = spec.partition("=")
+        out.append((lib, docs or None))
+    return out
+
+
+def cmd_humana(a):
+    pairs = _pairs(a)
+    if a.action == "build":
+        for w in a.works or []:
+            _score(w, _manifest(w))
+        st = humana.build(pairs, a.works or [], a.out)
+        print("Página de auditoría en %s: %d tarjetas (%s). %d con contexto del contrato." % (
+            os.path.join(a.out, "index.html"), st["n"],
+            ", ".join("%s %d" % kv for kv in sorted(st["groups"].items())), st["with_context"]))
+        print("Es para una persona: contiene la clave. Versión %s." % st["hash"])
+        return
+    code = a.code
+    if a.code_file:
+        with open(a.code_file, encoding="utf-8") as fh:
+            code = fh.read()
+    if not code:
+        sys.exit("Falta el código: --code o --code-file.")
+    try:
+        st = humana.apply(code, a.out, pairs)
+    except ValueError as e:
+        sys.exit("No puedo leer el código: %s" % e)
+    print("Auditoría humana: %d de %d tarjetas contestadas, %d con nota." % (st["answered"], st["n"], st["notes"]))
+    for name, g in sorted(st["groups"].items()):
+        print("  %-10s %d vistas: %d sí, %d no, %d dudosas" % (name, g["n"], g["defect"], g["not_defect"], g["unsure"]))
+    print("De los que el auditor confirmó, la persona confirma %d/%d." % tuple(st["fable_confirmed"]))
+    print("De los que el auditor retiró, la persona también los retira %d/%d (da por defecto %d)." % (
+        st["fable_rejected"][0], st["fable_rejected"][1], st["restorable"]))
+    for name, n in sorted(st["dropped"].items()):
+        print("  %-22s %d huecos que la persona no da por defecto" % (name, n))
+    print("Las notas están en %s. Contienen la clave." % os.path.join(a.out, "notas-humanas.md"))
+
+
 def cmd_pool(a):
     for w in a.works:
         _score(w, _manifest(w))   # deja la puntuación al día antes de juntar
@@ -480,6 +520,16 @@ def main(argv=None):
     s.add_argument("--tag", help="sufijo del nombre de la tanda (por defecto, topeN)")
     s.add_argument("--force", action="store_true")
     s.set_defaults(fn=cmd_recap)
+
+    s = sub.add_parser("humana", help="auditoría humana de los huecos desde el móvil")
+    s.add_argument("action", choices=["build", "apply"])
+    s.add_argument("--pairs", nargs="*", metavar="BIBLIOTECA=CONTRATOS",
+                   help="bibliotecas con su carpeta de contratos (por defecto, --library y --contracts)")
+    s.add_argument("--works", nargs="*", help="tandas repetidas de las que sacar los controles señalados siempre")
+    s.add_argument("--out", default="auditoria")
+    s.add_argument("--code", help="código copiado de la página")
+    s.add_argument("--code-file")
+    s.set_defaults(fn=cmd_humana)
 
     s = sub.add_parser("reliability", help="varias pasadas de las mismas variantes: cuánto cambia el resultado")
     s.add_argument("works", nargs="+", help="tandas con el mismo instrumento que comparten variantes")
