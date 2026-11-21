@@ -133,6 +133,34 @@ def plant_within(docs_dir, library, seed, only=(), exclude=(), n_docs=None):
 
 # ------------------------------------------------------------------------------ análisis
 
+def reach(works):
+    """Por revisión, hasta qué fracción del texto llega la última cita localizada."""
+    import json
+    import os
+    from .score import MAX_FINDINGS, load_findings
+    from .seal import unseal
+    from .textutil import locate_quote, normalize_with_map
+    out = []
+    for work in works:
+        with open(os.path.join(work, "manifest.json"), encoding="utf-8") as fh:
+            m = json.load(fh)
+        key = unseal(os.path.join(work, "sealed", "key.bin"))["variants"]
+        for vid, info in key.items():
+            with open(os.path.join(work, "variants", vid + ".txt"), encoding="utf-8") as fh:
+                vtext = fh.read()
+            vnorm, vidx = normalize_with_map(vtext)
+            last = max(s["span"][0] for s in info["slots"] if s["planted"]) / len(vtext)
+            for agent in m["reviewers"]:
+                fs, status = load_findings(os.path.join(work, "reviews", agent, vid + ".json"),
+                                           m.get("max_findings", MAX_FINDINGS))
+                if status != "ok":
+                    continue
+                ends = [sp[1] for f in fs for sp in locate_quote(vnorm, vidx, f["quote"])[0]]
+                out.append({"model": pool._model(agent), "vid": vid, "doc": info["doc"],
+                            "reach": max(ends) / len(vtext) if ends else 0.0, "last_slot": last})
+    return out
+
+
 def _boot(per_doc, n=4000, seed=0):
     """IC 95 % de la diferencia de tasas (recortado menos entero) remuestreando contratos."""
     docs = sorted(per_doc)
@@ -236,6 +264,26 @@ def report(longs, shorts, audit_dropped=(), info=None):
             row += [pool._fmt(*rate("entero", sel)), pool._fmt(*rate("recortado", sel))]
         L.append("| `%s` | %s |" % (d[:28], " | ".join(row)))
     L.append("")
+
+    rl = reach(longs)
+    if rl:
+        L += ["## Hasta dónde llegan las citas en el contrato entero", "",
+              "Fracción del texto en la que cae la última cita de cada revisión. Es una pista y no una "
+              "medida de lectura: quien no cita nada del final puede haberlo leído sin encontrar nada.", "",
+              "| Modelo | Revisiones | Alcance mediano | No pasan del 60 % del texto | Su última cita queda "
+              "antes del último defecto plantado |", "|---|---|---|---|---|"]
+        for m in models:
+            sel = sorted(r["reach"] for r in rl if r["model"] == m)
+            if sel:
+                L.append("| %s | %d | %d %% | %d | %d |" % (
+                    m, len(sel), round(100 * sel[len(sel) // 2]), sum(x < 0.6 for x in sel),
+                    sum(r["reach"] < r["last_slot"] for r in rl if r["model"] == m)))
+        L.append("")
+        short_docs = sorted({r["doc"] for r in rl if r["reach"] < 0.6})
+        if short_docs:
+            L += ["Contratos con alguna revisión que no pasa del 60 %: " +
+                  ", ".join("`%s` (%d de %d)" % (d[:24], sum(r["reach"] < 0.6 for r in rl if r["doc"] == d),
+                                                 sum(r["doc"] == d for r in rl)) for d in short_docs) + ".", ""]
 
     L += ["## Cuánto escriben", "", "| Modelo | Hallazgos por revisión, entero | Recortado | "
           "Fuera de los huecos, entero | Recortado |", "|---|---|---|---|---|"]

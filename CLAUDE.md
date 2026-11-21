@@ -100,7 +100,9 @@ no cambia la regla 2: no las abras.
   de hallazgos con huecos. `ptd/pairs.py`: versiones orig, minus, plus y swap para el juez.
   `ptd/judge.py`: análisis de veredictos. `ptd/report.py`: informe. `ptd/mock.py`: agentes
   simulados. `ptd/seal.py`: el sobre. `ptd/humana.py`: página de auditoría humana y su código
-  de vuelta.
+  de vuelta. `ptd/dentro.py`: los mismos defectos en el contrato entero y en su primera parte
+  (`python3 -m ptd --work work-X dentro plant` crea `work-X-entero` y `work-X-recortado`;
+  `dentro report --long ... --short ...` los empareja).
 - `.claude/agents/`: `revisor-{haiku,sonnet,opus}`, `juez-{haiku,sonnet,opus}`, `proponente`,
   `validador-{sonnet,opus}`, `auditor` y `revisor30-{haiku,sonnet,opus}`, que son los revisores
   con tope de 30 hallazgos en vez de 12. Para repetir una tanda con ellos sobre las mismas

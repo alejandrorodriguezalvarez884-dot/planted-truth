@@ -33,14 +33,21 @@ orden:
 - **El control que Opus señala siempre.** Uno de los 23 pasajes sin editar lo señala Opus en
   las tres pasadas. Si es un defecto real del contrato original, ese pasaje no vale como
   control.
-- **Mismo contrato, distinta posición y longitud.** Plantar los mismos huecos en el contrato
-  entero y en una versión recortada por secciones enteras, y mover el ancla. Es la única forma
-  de separar longitud, posición y contrato.
+- **Mismo contrato, distinta longitud: hecho.** Seis contratos, enteros y recortados al 32-54 %,
+  con los mismos defectos en el mismo sitio (`python3 -m ptd dentro plant` y `dentro report`,
+  `results/20261121-dentro-del-contrato.md`): 90 % frente a 92 %, intervalo de -2 a +9 puntos.
+  La longitud por sí sola casi no pesa.
+- **Falta la posición.** En ese experimento todos los defectos caen en la primera parte del
+  contrato entero. Queda plantar el mismo defecto formal al principio y al final de un mismo
+  contrato largo (los `wd` son locales y se pueden plantar en cualquier sitio) y ver si el
+  final se lee peor.
+- **Que la revisión diga hasta dónde leyó.** Sonnet leyó 1.073 de 4.154 líneas de `grantierra`
+  en dos pasadas y unas 2.070 en la tercera, y solo lo dijo en el mensaje de cierre. El JSON
+  de salida debería llevar un campo con la última línea leída; cambia el instrumento, así que
+  va con número de versión.
 - **Más turnos para los revisores, en una versión nueva del instrumento.** Con `maxTurns: 12`
   no cabe un contrato de más de unas 5.000 líneas. Cambiarlo altera el instrumento, así que va
   con número de versión y sin mezclar tandas de antes y de después.
-- **Registrar hasta dónde leyó cada revisión.** Tres revisiones de Sonnet avisaron de que no
-  habían leído el fichero entero. `check` debería dar la última línea citada.
 - **Juntar tandas siempre con `python3 -m ptd pool work-...`** y guardar cada tanda en su
   carpeta (`--work work-nombre`): las cuatro primeras se sobrescribieron y de ellas solo queda
   el informe agregado.

@@ -144,6 +144,36 @@ Lo que cambia al auditar:
 - **La primera tanda larga no se puede recalcular entera.** Su carpeta se sobrescribió. Se sabe
   que el hueco retirado de `niceltd` estaba plantado; no se sabe si lo estaba el de `ritter`.
 
+## Dentro del contrato: la longitud por sí sola casi no pesa
+
+Para separar longitud de contrato se plantaron los mismos defectos, en el mismo sitio, en dos
+versiones de seis contratos de 161.000 a 290.000 caracteres: el contrato entero y su primera
+parte, cortada en un encabezado entre el 32 % y el 54 % del texto
+(`results/20261121-dentro-del-contrato.md`). Son 34 defectos, 10 de ellos sustantivos, tres
+modelos y tres pasadas por versión: 108 revisiones, todas válidas.
+
+| | Entero | Recortado | Diferencia | IC 95 % por contrato |
+|---|---|---|---|---|
+| Todos los defectos | 90 % (274/306) | 92 % (282/306) | +3 puntos | de -2 a +9 |
+| Sustantivos | 81 % (73/90) | 82 % (74/90) | +1 punto | de -6 a +10 |
+| Formales | 93 % (201/216) | 96 % (208/216) | +3 puntos | de -3 a +12 |
+
+- **Quitar entre la mitad y dos tercios del texto no cambia la detección de forma medible.** El
+  intervalo incluye el cero y en sustantivos la diferencia es de un defecto entre 90.
+- **Lo poco que hay está en dos sitios.** `mrsfields`, el recorte más fuerte (de 226.000 a
+  72.000 caracteres), pasa de 46/54 a 54/54 sumando los tres modelos. Y en `grantierra`, Sonnet
+  pasa de 8/12 a 12/12: en sus tres pasadas del contrato entero avisó de que había leído solo
+  la primera cuarta parte o la primera mitad del fichero.
+- **El punto ciego de `azulsa` no se mueve.** Opus saca 12/15 en las dos versiones y Haiku
+  también. No era la longitud.
+- **Ni una falsa alarma.** 0 de 153 controles señalados en cada versión.
+- **Los revisores reconocen el extracto.** Varios dicen que el fichero recortado acaba a medias
+  y que por eso no dan por defecto las referencias a secciones que faltan. Escriben un hallazgo
+  menos por revisión en el recortado.
+- **Límites.** Los defectos están todos en la primera parte del contrato entero, así que esto
+  no dice nada de un defecto situado al final de un contrato largo. Son seis contratos y la
+  detección de partida ya es del 90 %.
+
 ## Qué cambia en el plan
 
 1. **El argumento de venta se estrecha.** Con huecos auditados, lo que se sostiene es esto: un
@@ -154,8 +184,10 @@ Lo que cambia al auditar:
 2. **Falta la auditoría humana.** La de Fable confirma el 93 % de los huecos, pero es un modelo
    del mismo laboratorio. `library*/audit-rechazados.md` tiene los seis retirados con su
    motivo, que es lo primero que debería mirar una persona.
-3. **El siguiente experimento manipula dentro del contrato.** Mismo contrato, mismos huecos,
-   distinta posición y distinta longitud. Comparar contratos distintos ya ha dado lo que podía.
+3. **La longitud deja de ser argumento.** Con los mismos defectos en el mismo sitio, recortar
+   el contrato a la mitad o menos mueve la detección 3 puntos, dentro del ruido. Lo que sí se
+   puede ofrecer es comprobar si el agente leyó el documento entero: Sonnet dejó de leer en un
+   contrato de 4.154 líneas las tres veces y lo dijo solo en su mensaje final, no en la revisión.
 4. **El informe al cliente se hace con pasadas repetidas.** Tres como mínimo por documento, y
    cada defecto clasificado en "siempre", "a veces" o "nunca". Lo que se vende es el "nunca":
    un punto ciego que se repite. Una diferencia de dos o tres defectos en una sola pasada no
