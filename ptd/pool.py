@@ -261,3 +261,63 @@ def compare(base, other, audit_dropped=()):
             L.append("| %s | %.1f | %.1f | %.1f | %.1f |" % (m, avg(rb, 0), avg(ro, 0), avg(rb, 1), avg(ro, 1)))
     L.append("")
     return "\n".join(L) + "\n"
+
+
+def reliability(works, audit_dropped=()):
+    """Varias pasadas del mismo instrumento sobre las mismas variantes: cuánto cambia el resultado."""
+    obs = load(works, audit_dropped)[0]
+    cells = defaultdict(list)
+    for o in obs:
+        cells[(o["vid"], o["slot"], _model(o["agent"]))].append(o)
+    cells = {k: v for k, v in cells.items() if len(v) >= 2}
+    n_pass = max(len(v) for v in cells.values()) if cells else 0
+    models = [m for m in MODELS if any(k[2] == m for k in cells)]
+    L = ["# Fiabilidad entre pasadas", "",
+         "%d variantes, hasta %d pasadas de cada una con el mismo revisor y el mismo tope. Una celda "
+         "es un defecto plantado visto por un modelo." % (len({k[0] for k in cells}), n_pass), ""]
+
+    def block(title, pred):
+        L.extend(["## " + title, "",
+                  "| Modelo | Celdas | Siempre cazado | Nunca cazado | A veces | Detección media | "
+                  "Mejor y peor pasada |", "|---|---|---|---|---|---|---|"])
+        for m in models:
+            sel = {k: v for k, v in cells.items() if k[2] == m and pred(v[0])}
+            if not sel:
+                continue
+            always = sum(all(o["flagged"] for o in v) for v in sel.values())
+            never = sum(not any(o["flagged"] for o in v) for v in sel.values())
+            tot = sum(len(v) for v in sel.values())
+            hit = sum(o["flagged"] for v in sel.values() for o in v)
+            per_run = defaultdict(lambda: [0, 0])
+            for v in sel.values():
+                for o in v:
+                    per_run[o["run"]][0] += o["flagged"]
+                    per_run[o["run"]][1] += 1
+            rates = sorted(k / n for k, n in per_run.values() if n)
+            L.append("| %s | %d | %d | %d | %d | %d %% (%s) | %d %% y %d %% |" % (
+                m, len(sel), always, never, len(sel) - always - never, round(100 * hit / tot), _fmt(hit, tot),
+                round(100 * rates[-1]), round(100 * rates[0])))
+        L.append("")
+
+    block("Defectos plantados", lambda o: o["planted"])
+    block("Solo sustantivos", lambda o: o["planted"] and o["family"] == "sub")
+    block("Solo formales", lambda o: o["planted"] and o["family"] != "sub")
+    block("Controles sin editar", lambda o: not o["planted"])
+
+    L += ["## Por contrato, defectos plantados: cazados en cada pasada", "",
+          "| Contrato | " + " | ".join(models) + " |", "|---|" + "---|" * len(models)]
+    docs = sorted({v[0]["doc"] for v in cells.values()})
+    runs = sorted({o["run"] for v in cells.values() for o in v})
+    for d in docs:
+        row = []
+        for m in models:
+            per = []
+            for r in runs:
+                sel = [o for k, v in cells.items() if k[2] == m for o in v
+                       if o["run"] == r and o["doc"] == d and o["planted"]]
+                if sel:
+                    per.append(_fmt(*_rate(sel)))
+            row.append(", ".join(per))
+        L.append("| `%s` | %s |" % (d[:28], " | ".join(row)))
+    L.append("")
+    return "\n".join(L) + "\n"

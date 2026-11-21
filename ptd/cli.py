@@ -1,6 +1,7 @@
 """CLI: python3 -m ptd <orden>
 
-Órdenes: plant, jobs, check, score, pairs, report, mock, demo, census, gaps, pool, recap, compare.
+Órdenes: plant, jobs, check, score, pairs, report, mock, demo, census, gaps, pool, recap, compare,
+reliability.
 Ninguna imprime la verdad plantada salvo `report --reveal N`.
 """
 import argparse
@@ -306,7 +307,8 @@ def cmd_recap(a):
         os.makedirs(_p(a.work, "judge", "out", j), exist_ok=True)
     os.makedirs(_p(a.work, "judge", "in"), exist_ok=True)
     seal({"seed": sealed["seed"], "variants": keep}, _p(a.work, "sealed", "key.bin"))
-    m = dict(src, run_id="%s-tope%d" % (src["run_id"], a.max_findings), variants=mv, reviewers=reviewers,
+    m = dict(src, run_id="%s-%s" % (src["run_id"], a.tag or "tope%d" % a.max_findings), variants=mv,
+             reviewers=reviewers,
              max_findings=a.max_findings, recap_of=src["run_id"])
     m.pop("judge_jobs", None)
     _save_manifest(a.work, m)
@@ -323,6 +325,20 @@ def cmd_compare(a):
     for lib in a.libraries or []:
         dropped |= gaps_mod.audit_dropped(lib)
     text = pool.compare(a.base, a.other, dropped)
+    if a.out:
+        with open(a.out, "w", encoding="utf-8") as fh:
+            fh.write(text)
+        print("(guardado en %s)\n" % a.out, file=sys.stderr)
+    print(text)
+
+
+def cmd_reliability(a):
+    for w in a.works:
+        _score(w, _manifest(w))
+    dropped = set()
+    for lib in a.libraries or []:
+        dropped |= gaps_mod.audit_dropped(lib)
+    text = pool.reliability(a.works, dropped)
     if a.out:
         with open(a.out, "w", encoding="utf-8") as fh:
             fh.write(text)
@@ -461,8 +477,15 @@ def main(argv=None):
     s.add_argument("--variants", help="ids de variante separados por comas (por defecto, todas)")
     s.add_argument("--reviewers", default="revisor30-haiku,revisor30-sonnet,revisor30-opus")
     s.add_argument("--max-findings", type=int, default=30)
+    s.add_argument("--tag", help="sufijo del nombre de la tanda (por defecto, topeN)")
     s.add_argument("--force", action="store_true")
     s.set_defaults(fn=cmd_recap)
+
+    s = sub.add_parser("reliability", help="varias pasadas de las mismas variantes: cuánto cambia el resultado")
+    s.add_argument("works", nargs="+", help="tandas con el mismo instrumento que comparten variantes")
+    s.add_argument("--libraries", nargs="*")
+    s.add_argument("--out")
+    s.set_defaults(fn=cmd_reliability)
 
     s = sub.add_parser("compare", help="mismas variantes con dos instrumentos, emparejadas")
     s.add_argument("--base", nargs="+", required=True, help="tandas originales")

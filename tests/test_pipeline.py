@@ -456,3 +456,27 @@ def test_recap_and_compare(tmp_path):
     # el tope se aplica al puntuar: con tope 1 solo cuenta el primer hallazgo
     path = os.path.join(work30, "reviews", "revisor30-opus", vids[0] + ".json")
     assert len(score.load_findings(path, 1)[0]) <= 1 <= len(score.load_findings(path, 30)[0])
+
+
+def test_reliability_across_passes(tmp_path):
+    work = str(tmp_path / "work")
+    with contextlib.redirect_stdout(io.StringIO()) as out:
+        cli.main(["--work", work, "--contracts", DOCS, "plant", "--preset", "mini", "--seed", "5", "--no-sub"])
+        cli.main(["--work", work, "mock", "reviews"])
+        cli.main(["--work", work, "score"])
+        for tag in ("r2", "r3"):
+            w = str(tmp_path / ("work-" + tag))
+            cli.main(["--work", w, "recap", "--from", work, "--max-findings", "12", "--tag", tag,
+                      "--reviewers", "revisor-haiku,revisor-sonnet,revisor-opus"])
+            m = json.load(open(os.path.join(w, "manifest.json")))
+            assert m["run_id"].endswith("-" + tag) and m["max_findings"] == 12
+            shutil = __import__("shutil")
+            # misma pasada copiada: la fiabilidad tiene que salir perfecta
+            shutil.rmtree(os.path.join(w, "reviews"))
+            shutil.copytree(os.path.join(work, "reviews"), os.path.join(w, "reviews"))
+        cli.main(["reliability", work, str(tmp_path / "work-r2"), str(tmp_path / "work-r3")])
+    text = out.getvalue()
+    assert "Fiabilidad entre pasadas" in text and "hasta 3 pasadas" in text
+    rows = [l for l in text.split("## Defectos plantados")[1].split("##")[0].split("\n") if l.startswith("| haiku")]
+    cells = [c.strip() for c in rows[0].split("|")]
+    assert cells[5] == "0", "con pasadas idénticas ninguna celda puede salir 'a veces'"
