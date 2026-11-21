@@ -1,6 +1,6 @@
 """CLI: python3 -m ptd <orden>
 
-Órdenes: plant, jobs, check, score, pairs, report, mock, demo, census, gaps.
+Órdenes: plant, jobs, check, score, pairs, report, mock, demo, census, gaps, pool.
 Ninguna imprime la verdad plantada salvo `report --reveal N`.
 """
 import argparse
@@ -14,7 +14,7 @@ import tempfile
 
 from . import gaps as gaps_mod
 from . import judge as judge_mod
-from . import mock, pairs as pairs_mod, plant, report, score
+from . import mock, pairs as pairs_mod, plant, pool, report, score
 from .seal import seal, unseal
 
 PRESETS = {
@@ -278,6 +278,17 @@ def _gap_stats(st):
               st["docs_missing_verdicts"])
 
 
+def cmd_pool(a):
+    for w in a.works:
+        _score(w, _manifest(w))   # deja la puntuación al día antes de juntar
+    text = pool.build(a.works)
+    if a.out:
+        with open(a.out, "w", encoding="utf-8") as fh:
+            fh.write(text)
+        print("(guardado en %s)\n" % a.out, file=sys.stderr)
+    print(text)
+
+
 def cmd_gaps(a):
     lib = a.library
     docs = plant.load_docs(a.contracts)
@@ -292,6 +303,8 @@ def cmd_gaps(a):
             st["proposed"], st["editable"], st["decoys"]))
         for why, n in sorted(st["rejected"].items()):
             print("  descartadas por %s: %d" % (why, n))
+        for doc, (nc, nd) in sorted(st["per_doc"].items()):
+            print("  %-50s %d candidatos, %d señuelos" % (doc[:50], nc, nd))
         if st["docs_pending"]:
             print("Contratos sin propuesta válida: %d (python3 -m ptd gaps jobs propose --pending)" %
                   st["docs_pending"])
@@ -367,6 +380,11 @@ def main(argv=None):
 
     s = sub.add_parser("census", help="cuántos huecos ofrece cada contrato")
     s.set_defaults(fn=cmd_census)
+
+    s = sub.add_parser("pool", help="análisis conjunto de varias tandas, por contrato")
+    s.add_argument("works", nargs="+", help="carpetas de tanda (work-...)")
+    s.add_argument("--out", help="guarda el resultado en este fichero")
+    s.set_defaults(fn=cmd_pool)
 
     s = sub.add_parser("gaps", help="biblioteca de huecos sustantivos: proponer, validar, aceptar")
     g = s.add_subparsers(dest="action", required=True)

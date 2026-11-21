@@ -393,7 +393,8 @@ def decoys(doc, text, cands, rng, n=MAX_DECOYS):
 
 def ingest(lib, docs, docs_dir):
     """Lee las propuestas, sella los candidatos y escribe los trabajos de validación."""
-    sealed, stats = {}, {"proposed": 0, "editable": 0, "decoys": 0, "rejected": {}, "docs_pending": 0}
+    sealed, stats = {}, {"proposed": 0, "editable": 0, "decoys": 0, "rejected": {}, "docs_pending": 0,
+                         "per_doc": {}}
     os.makedirs(_p(lib, "validate", "in"), exist_ok=True)
     for doc, text in sorted(docs.items()):
         props, status = load_proposals(_p(lib, "proposals", doc + ".json"))
@@ -406,6 +407,7 @@ def ingest(lib, docs, docs_dir):
         stats["proposed"] += len(props)
         stats["editable"] += len(cands)
         stats["decoys"] += len(dec)
+        stats["per_doc"][doc] = (len(cands), len(dec))   # solo recuentos: no dicen qué huecos son
         for k, v in why.items():
             stats["rejected"][k] = stats["rejected"].get(k, 0) + v
         items = cands + dec
