@@ -168,8 +168,8 @@ modelos y tres pasadas por versión: 108 revisiones, todas válidas.
   también. No era la longitud.
 - **Ni una falsa alarma.** 0 de 153 controles señalados en cada versión.
 - **Los revisores reconocen el extracto.** Varios dicen que el fichero recortado acaba a medias
-  y que por eso no dan por defecto las referencias a secciones que faltan. Escriben un hallazgo
-  menos por revisión en el recortado.
+  y que por eso no dan por defecto las referencias a secciones que faltan. Haiku y Opus escriben
+  un hallazgo menos por revisión en el recortado; Sonnet, los mismos.
 - **Límites.** Los defectos están todos en la primera parte del contrato entero, así que esto
   no dice nada de un defecto situado al final de un contrato largo. Son seis contratos y la
   detección de partida ya es del 90 %.
