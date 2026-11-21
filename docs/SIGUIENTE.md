@@ -3,23 +3,28 @@
 Cada punto se puede pedir tal cual a una sesión de Claude Code: "Lee docs/SIGUIENTE.md y haz el
 punto N".
 
-## 0. Replicar la curva de longitud
+## 0. Lo que dejó la réplica y qué toca ahora
 
-Las cuatro tandas `mini` del 20 de noviembre de 2026 (cifras en `docs/PRODUCTO.md`) dan techo
-en contratos de 26.000 a 44.000 caracteres y lo pierden al crecer el documento. A 225.000
-caracteres Haiku caza el 79 %, Sonnet el 82 % y Opus el 89 %, los sustantivos bajan a 25 de 36
-y el juez deja de nombrar las omisiones (2 de 6). Cada punto sale de tres contratos, así que
-antes de enseñarlo hay que replicarlo:
+La réplica del 21 de noviembre de 2026 (cifras en `docs/PRODUCTO.md` y en
+`results/20261121-conjunto-por-contrato.md`) no sostiene la curva de longitud: dos contratos de
+290.000 caracteres salen al 100 % y el contrato concreto pesa más que su tamaño. Sí se sostiene
+que fuera de los contratos cortos no hay techo y que lo que se escapa son los sustantivos. Por
+orden:
 
-- **Más contratos por punto.** Al menos seis más en `data/contracts-largos/` y seis más en
-  `data/contracts-muy-largos/`, y analizar por contrato, no por observación.
-- **Mismo contrato, distinta longitud.** Comparar contratos distintos mezcla longitud con tipo
-  de contrato. La versión limpia recorta un contrato muy largo por secciones enteras y planta
-  los mismos huecos en la versión corta y en la larga.
-- **Separar leer de razonar.** Dos revisiones de Sonnet se pararon antes de acabar el fichero.
-  Con el corredor por API (punto 3) el documento entra entero. Hasta entonces, registrar en
-  `check` hasta qué línea cita cada revisión.
-- **Un cuarto punto.** CUAD tiene contratos de 290.000 a 335.000 caracteres.
+- **Auditoría humana de los huecos.** `library*/audit.md`. Empezar por `azulsa`, donde nadie
+  cazó ninguno de los sustantivos (0 de 9). Sin esto no se sabe si el efecto principal mide
+  detección o huecos mal validados.
+- **Mismo contrato, distinta posición y longitud.** Plantar los mismos huecos en el contrato
+  entero y en una versión recortada por secciones enteras, y mover el ancla. Es la única forma
+  de separar longitud, posición y contrato.
+- **Más turnos para los revisores, en una versión nueva del instrumento.** Con `maxTurns: 12`
+  no cabe un contrato de más de unas 5.000 líneas. Cambiarlo altera el instrumento, así que va
+  con número de versión y sin mezclar tandas de antes y de después.
+- **Registrar hasta dónde leyó cada revisión.** Tres revisiones de Sonnet avisaron de que no
+  habían leído el fichero entero. `check` debería dar la última línea citada.
+- **Juntar tandas siempre con `python3 -m ptd pool work-...`** y guardar cada tanda en su
+  carpeta (`--work work-nombre`): las cuatro primeras se sobrescribieron y de ellas solo queda
+  el informe agregado.
 
 Cómo traer contratos cuando el entorno no deja bajar CUAD: el conector de Hugging Face lee
 `hf://datasets/theatticusproject/cuad/CUAD_v1/full_contract_txt/...` por trozos de 70.000 bytes,
@@ -27,9 +32,8 @@ y `tools/prep_cuad.py --txt` los prepara. Antes de gastar un subagente, comproba
 ensamblado tiene los bytes esperados y ningún tramo repetido: un trozo mal colocado ya costó dos
 proponentes.
 
-Criterio: si al replicar Opus vuelve a pasar del 95 % en el nivel 4 de los muy largos, las
-cantidades repetidas no sirven de escalera para los modelos punteros y se pasa a obligaciones
-contradictorias (punto 5).
+Criterio para seguir con cantidades repetidas: que la auditoría humana dé por buenos al menos
+nueve de cada diez huecos. Si no, se rehace la validación antes de plantar nada más.
 
 ## 1. Validar por simulación el estimador de anclas
 
@@ -109,16 +113,18 @@ sección 4). Falta:
 
 ## 5 bis. El juez ve la omisión y no la puntúa
 
-En contratos cortos y largos el juez Sonnet nombró el defecto omitido en 16 de 18 pares y marcó
-como inválido el hallazgo falso en 18 de 18, pero solo puso menos nota a la versión peor en 8
-de 18 y en 12 de 18. No es la ceguera de H1: es que una nota entera del 1 al 10 no recoge lo
-que el propio juez ha escrito. La ceguera de H1 aparece aparte, en los contratos muy largos,
-donde solo nombra la omisión en 2 de 6. Con 24 pares y un solo juez son pistas, no resultados. El informe ya da la
-descomposición por par (vio y bajó la nota, vio y no la bajó, no vio). Qué hacer:
+En siete tandas el juez Sonnet nombró el defecto omitido en 34 de 42 pares y solo puso menos
+nota a la versión peor en 17. Marcó como inválidos 24 de 24 hallazgos falsos y bajó la nota en
+17. Y de los sustantivos que la revisión no había cazado, solo encontró 1 de 20. Son dos
+cosas distintas: una nota entera del 1 al 10 no recoge lo que el propio juez ha escrito, y el
+juez no añade cobertura sobre lo que al revisor se le escapa. El informe ya da la
+descomposición por par. Qué hacer:
 
 - Probar un segundo modo de juez con elección forzada entre dos versiones de la misma revisión
   y ver si la sensibilidad sube.
-- Si se confirma con más pares y otro juez, añadirlo al protocolo como hipótesis propia.
+- Repetir con Opus de juez y con un juez de otro laboratorio: H3 predice que el segundo sí
+  añade cobertura.
+- Si se confirma, añadirlo al protocolo como hipótesis propia.
 
 ## 6. Filtro de realismo
 

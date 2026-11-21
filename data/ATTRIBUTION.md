@@ -19,6 +19,7 @@ fichero es el índice del contrato en `CUADv1.json`.
 Las variantes con defectos plantados que genera este repo son obras derivadas hechas para
 evaluar modelos. No son versiones auténticas de esos contratos y no deben circular como tales.
 
-Los de `data/contracts-largos/` y `data/contracts-muy-largos/` vienen de los mismos datos, tomados de la carpeta
+Los de `data/contracts-largos/`, `data/contracts-muy-largos/` y `data/contracts-extra-largos/`
+vienen de los mismos datos, tomados de la carpeta
 `full_contract_txt` de la copia de CUAD v1 en Hugging Face (`theatticusproject/cuad`). No llevan
 índice porque no salen de `CUADv1.json`: el nombre del fichero resume el del original.

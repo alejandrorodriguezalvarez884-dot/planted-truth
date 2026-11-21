@@ -58,6 +58,7 @@ python3 -m ptd jobs judges
 python3 -m ptd report --reveal 3 --save
 python3 -m ptd census            huecos disponibles por contrato
 python3 -m ptd gaps status       biblioteca de huecos sustantivos
+python3 -m ptd pool work-a work-b    análisis conjunto de varias tandas, por contrato
 python3 -m ptd demo --sub        la misma tanda simulada, con sustantivos
 python3 -m pytest -q
 ```
@@ -72,10 +73,10 @@ Solo biblioteca estándar de Python. Nada que instalar.
   (`docs/SIGUIENTE.md`).
 - Los contratos de CUAD son públicos y pueden estar memorizados. El experimento real usa
   contratos posteriores al corte de entrenamiento.
-- En los contratos cortos de `data/contracts/` hay techo: los tres modelos cazan casi todo. Con
-  los de `data/contracts-largos/` y `data/contracts-muy-largos/` lo pierden, sobre todo en los
-  defectos sustantivos. Son tres contratos por longitud: falta replicar. Las cifras están en
-  `docs/PRODUCTO.md` y lo que falta en `docs/SIGUIENTE.md`.
+- En los contratos cortos de `data/contracts/` hay techo: los tres modelos cazan casi todo. En
+  los largos no, y lo que se escapa son los defectos sustantivos, pero cuánto depende más del
+  contrato que de su longitud. Las cifras están en `docs/PRODUCTO.md` y lo que falta en
+  `docs/SIGUIENTE.md`.
 
 ## Datos
 

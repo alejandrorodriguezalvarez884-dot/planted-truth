@@ -74,11 +74,13 @@ sustantivos simulados: `python3 -m ptd demo --sub`.
 Si un alias de modelo no está disponible en esta sesión, replanta sin él
 (`plant --reviewers revisor-sonnet,revisor-opus --force`) y dilo en el informe.
 
-No hagas commit de `work/` ni de `library/` (la biblioteca es lo que no debe poder entrenarse).
+No hagas commit de las carpetas `work*/` ni `library*/` (la biblioteca es lo que no debe poder
+entrenarse).
 `results/` sí se puede subir si el usuario lo pide.
 
 ## Mapa del repo
 
+- `ptd/pool.py`: análisis conjunto por contrato.
 - `ptd/plant.py`: familias de defectos, niveles y selección de huecos. `ptd/gaps.py`: biblioteca
   de huecos sustantivos y reescritura de cantidades. `ptd/score.py`: emparejado
   de hallazgos con huecos. `ptd/pairs.py`: versiones orig, minus, plus y swap para el juez.
@@ -88,10 +90,12 @@ No hagas commit de `work/` ni de `library/` (la biblioteca es lo que no debe pod
   `validador-{sonnet,opus}`. El cuerpo de los tres revisores debe ser idéntico, y lo mismo el
   de los jueces y el de los validadores: solo cambia el modelo. Hay tests que lo vigilan.
 - `data/contracts/`: contratos de CUAD (CC BY 4.0) con líneas cortas. Para añadir más:
-  `tools/prep_cuad.py`. `data/contracts-largos/`: cinco contratos de 122.000 a 159.000
-  caracteres. `data/contracts-muy-largos/`: cuatro de 225.000 a 250.000. Para usarlos,
+  `tools/prep_cuad.py`. Hay tres carpetas más por longitud: `data/contracts-largos/` (93.000
+  a 165.000 caracteres), `data/contracts-muy-largos/` (225.000 a 250.000) y
+  `data/contracts-extra-largos/` (290.000 a 301.000). Para usarlas,
   `--contracts data/contracts-largos --library library-largos` delante de la orden (`plant`,
-  `gaps`, `report`), o lo mismo con `muy-largos`.
+  `gaps`, `report`), y lo mismo con las otras. Cada tanda en su carpeta con `--work work-nombre`,
+  para poder juntarlas después con `python3 -m ptd pool work-a work-b`.
 - `docs/PROTOCOLO.md`: hipótesis, diseño y criterios del experimento de lanzamiento.
   `docs/SIGUIENTE.md`: lo que falta, con prompts listos. `docs/PRODUCTO.md`: plan para
   convertir esto en un producto y lo que dicen los datos hasta ahora.
