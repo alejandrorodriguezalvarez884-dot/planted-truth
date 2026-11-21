@@ -15,7 +15,7 @@ import tempfile
 
 from . import gaps as gaps_mod
 from . import judge as judge_mod
-from . import humana, mock, pairs as pairs_mod, plant, pool, report, score
+from . import dentro, humana, mock, pairs as pairs_mod, plant, pool, report, score
 from .seal import seal, unseal
 
 PRESETS = {
@@ -346,6 +346,66 @@ def cmd_reliability(a):
     print(text)
 
 
+def cmd_dentro(a):
+    if a.action == "report":
+        if not a.long or not a.short:
+            sys.exit("Faltan --long y --short.")
+        for w in a.long + a.short:
+            _score(w, _manifest(w))
+        dropped = set()
+        for lib in a.libraries or []:
+            dropped |= gaps_mod.audit_dropped(lib)
+        info = []
+        for w in a.long:
+            for i in _manifest(w).get("within", {}).get("docs", []):
+                if i["doc"] not in {x["doc"] for x in info}:
+                    info.append(i)
+        text = dentro.report(a.long, a.short, dropped, info)
+        if a.out:
+            with open(a.out, "w", encoding="utf-8") as fh:
+                fh.write(text)
+            print("(guardado en %s)\n" % a.out, file=sys.stderr)
+        print(text)
+        return
+    library, lib_stats = (None, None) if a.no_sub else gaps_mod.load_library(a.library)
+    seed = a.seed if a.seed is not None else secrets.randbelow(10 ** 9)
+    split = lambda x: [y for y in (x or "").split(",") if y]
+    ones = dentro.plant_within(a.contracts, library, seed, split(a.only), split(a.exclude), a.docs)
+    if not ones:
+        sys.exit("Ningún contrato de '%s' da para plantar dentro del prefijo." % a.contracts)
+    reviewers = (a.reviewers or ",".join(PRESETS["mini"]["reviewers"])).split(",")
+    stamp = datetime.datetime.now(datetime.timezone.utc).strftime("%Y%m%d-%H%M")
+    for arm in dentro.ARMS:
+        work = "%s-%s" % (a.work, arm)
+        if os.path.exists(_p(work, "manifest.json")) and not a.force:
+            sys.exit("Ya hay una tanda en '%s'. Usa --force para sustituirla." % work)
+        if os.path.isdir(work):
+            shutil.rmtree(work)
+        os.makedirs(_p(work, "variants"))
+        mv, key = [], {}
+        for one in ones:
+            path = "%s/variants/%s.txt" % (work, one["vid"])
+            with open(path, "w", encoding="utf-8") as fh:
+                fh.write(one[arm])
+            mv.append({"id": one["vid"], "path": path, "chars": len(one[arm]), "lines": one[arm].count("\n") + 1})
+            key[one["vid"]] = {"doc": one["doc"], "kind": one["kind"], "slots": one["key"][arm]}
+        for agent in reviewers:
+            os.makedirs(_p(work, "reviews", agent), exist_ok=True)
+        os.makedirs(_p(work, "judge", "in"), exist_ok=True)
+        seal({"seed": seed, "variants": key}, _p(work, "sealed", "key.bin"))
+        _save_manifest(work, {"run_id": "%s-dentro-%s" % (stamp, arm), "preset": "dentro", "variants": mv,
+                              "reviewers": reviewers, "judges": [], "max_base": 0, "versions": [],
+                              "mock": False, "within": {"arm": arm, "docs": [o["info"] for o in ones]}})
+    print("Dentro del contrato: %d contratos, las mismas variantes en '%s-entero' y '%s-recortado'." % (
+        len(ones), a.work, a.work))
+    for o in ones:
+        i = o["info"]
+        print("  %-40s %7d -> %7d caracteres, %d plantados (%d sustantivos), %d referencias colgando" % (
+            i["doc"][:40], i["chars_entero"], i["chars_recortado"], i["planted"], i["sub"], i["dangling"]))
+    print("Trabajos de revisión por pasada: %d. Siguiente: python3 -m ptd --work %s-entero jobs reviews" % (
+        2 * len(ones) * len(reviewers), a.work))
+
+
 def _pairs(a):
     out = []
     for spec in a.pairs or ["%s=%s" % (a.library, a.contracts)]:
@@ -520,6 +580,21 @@ def main(argv=None):
     s.add_argument("--tag", help="sufijo del nombre de la tanda (por defecto, topeN)")
     s.add_argument("--force", action="store_true")
     s.set_defaults(fn=cmd_recap)
+
+    s = sub.add_parser("dentro", help="los mismos defectos en el contrato entero y en su primera parte")
+    s.add_argument("action", choices=["plant", "report"])
+    s.add_argument("--docs", type=int)
+    s.add_argument("--seed", type=int)
+    s.add_argument("--only", help="prefijos de contrato, separados por comas")
+    s.add_argument("--exclude")
+    s.add_argument("--reviewers")
+    s.add_argument("--no-sub", action="store_true")
+    s.add_argument("--force", action="store_true")
+    s.add_argument("--long", nargs="*", help="tandas del contrato entero (report)")
+    s.add_argument("--short", nargs="*", help="tandas del contrato recortado (report)")
+    s.add_argument("--libraries", nargs="*")
+    s.add_argument("--out")
+    s.set_defaults(fn=cmd_dentro)
 
     s = sub.add_parser("humana", help="auditoría humana de los huecos desde el móvil")
     s.add_argument("action", choices=["build", "apply"])

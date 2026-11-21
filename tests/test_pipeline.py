@@ -11,7 +11,7 @@ sys.path.insert(0, ROOT)
 
 from ptd import cli, pairs, plant, score  # noqa: E402
 from ptd.seal import seal, unseal  # noqa: E402
-from ptd.textutil import locate_quote, normalize_with_map, overlaps  # noqa: E402
+from ptd.textutil import locate_quote, normalize, normalize_with_map, overlaps  # noqa: E402
 
 DOCS = os.path.join(ROOT, "data", "contracts")
 
@@ -517,3 +517,47 @@ def test_human_audit_page_and_code(tmp_path):
             assert False, "tenía que rechazar el código"
         except ValueError:
             pass
+
+
+def test_within_contract_same_defects_in_both_lengths(tmp_path):
+    from ptd import dentro
+    lib, base = str(tmp_path / "library"), str(tmp_path / "w")
+    docs = plant.load_docs(DOCS)
+    with contextlib.redirect_stdout(io.StringIO()):
+        cli.main(["--library", lib, "--contracts", DOCS, "mock", "gaps"])
+    library, _ = gaps.load_library(lib)
+    ones = dentro.plant_within(DOCS, library, 7)
+    assert ones, "algún contrato tiene que dar para plantar en su primera parte"
+    for one in ones:
+        full, short, long_ = docs[one["doc"]], one["recortado"], one["entero"]
+        cut = one["info"]["cut"]
+        assert long_ == short + full[cut:] and full[cut - 1] == "\n", "el entero es el recortado más el resto intacto"
+        assert 0.30 * len(full) <= cut <= 0.55 * len(full)
+        ke, kr = one["key"]["entero"], one["key"]["recortado"]
+        strip = lambda rs: [{k: v for k, v in r.items() if k != "pos_frac"} for r in rs]
+        assert strip(ke) == strip(kr), "la clave es la misma salvo la posición relativa"
+        heads = plant.find_headings(full)
+        for r in ke:
+            assert long_[r["span"][0]:r["span"][1]] == (r["new"] if r["planted"] else r["orig"])
+            assert r["span"][1] <= len(short)
+            if r["family"] == "sub":
+                assert r["anchor"][1] <= len(short), "el ancla también cae dentro del recorte"
+            if r["kind"] == "xref_ghost":
+                num = re.search(r"(\d+)\.(\d+)", r["new"])
+                assert (int(num.group(1)), int(num.group(2))) not in heads, "el fantasma no existe en el contrato entero"
+            if r["planted"] and r["family"] == "term":
+                assert full.count(r["new"]) == 0, "el término alterado no aparece en el resto del contrato"
+            if r["signature"]:
+                assert normalize(long_).count(r["signature"]) == 1
+    # el ciclo entero con revisiones simuladas: dos brazos, mismas variantes, informe emparejado
+    with contextlib.redirect_stdout(io.StringIO()) as buf:
+        cli.main(["--work", base, "--library", lib, "--contracts", DOCS, "dentro", "plant", "--seed", "7"])
+        for arm in dentro.ARMS:
+            cli.main(["--work", "%s-%s" % (base, arm), "mock", "reviews"])
+        cli.main(["dentro", "report", "--long", base + "-entero", "--short", base + "-recortado"])
+    text = buf.getvalue()
+    assert "entero frente a recortado" in text and "| los tres |" in text and "Referencias que quedan colgando" in text
+    ml = json.load(open(os.path.join(base + "-entero", "manifest.json")))
+    ms = json.load(open(os.path.join(base + "-recortado", "manifest.json")))
+    assert [v["id"] for v in ml["variants"]] == [v["id"] for v in ms["variants"]]
+    assert all(a["chars"] > b["chars"] for a, b in zip(ml["variants"], ms["variants"]))

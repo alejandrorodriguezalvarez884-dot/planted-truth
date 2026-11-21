@@ -374,13 +374,15 @@ def _pick(cands, n, taken, rng, min_gap=250, head=400, pred=None, distinct=None)
     return got
 
 
-def choose_slots(text, rng, gaps=None):
+def choose_slots(text, rng, gaps=None, c=None, fill=False, min_plant=4):
     """Elige los huecos de un documento. Devuelve None si no da para un mínimo.
 
     Con huecos sustantivos se plantan menos formales, para que el total siga cabiendo en el
-    tope de hallazgos del revisor. Sin ellos el resultado es el de siempre.
+    tope de hallazgos del revisor. Sin ellos el resultado es el de siempre. `c` es un censo ya
+    hecho, para quien necesite filtrar candidatos antes de elegir. Con `fill`, las referencias
+    cruzadas que falten se sustituyen por cifras en letra y número.
     """
-    c = census(text)
+    c = census(text) if c is None else c
     taken = []
     sub = _pick_sub(find_sub(text, gaps), 3, taken, rng) if gaps else []
     n_xr, n_wd = (2, 1) if sub else (3, 2)
@@ -388,7 +390,7 @@ def choose_slots(text, rng, gaps=None):
     xr = _pick(c["xref"], n_xr, taken, rng, pred=full)
     if len(xr) < n_xr:
         xr += _pick(c["xref"], n_xr - len(xr), taken, rng)
-    wd = _pick(c["wd"], n_wd, taken, rng)
+    wd = _pick(c["wd"], n_wd + (n_xr - len(xr) if fill else 0), taken, rng)
     role = _pick(c["term"], 1, taken, rng, pred=lambda s: s["levels"] == ["term_role"])
     var = _pick(c["term"], 1, taken, rng, pred=lambda s: s["levels"] == ["term_variant"])
     # huecos de control que nunca se editan (fantasmas): miden falsas alarmas
@@ -402,7 +404,7 @@ def choose_slots(text, rng, gaps=None):
             s["control"] = name == "p"
             slots.append(s)
     n_plant = sum(not s["control"] for s in slots)
-    return slots if n_plant >= 4 else None
+    return slots if n_plant >= min_plant else None
 
 
 _XREF_ROT = {"A": ["xref_ghost", "xref_far", "xref_sibling"],
@@ -437,8 +439,12 @@ def assign_levels(slots, kind):
     return out
 
 
-def build_variant(text, slots, levels, rng):
-    """Aplica las ediciones. Devuelve (texto_variante, registros_de_clave)."""
+def build_variant(text, slots, levels, rng, universe=None):
+    """Aplica las ediciones. Devuelve (texto_variante, registros_de_clave).
+
+    `universe` es el texto donde una referencia fantasma no debe existir, si es más amplio que
+    el que se edita.
+    """
     edits = []
     for s in slots:
         lvl = levels[s["slot"]]
@@ -450,7 +456,7 @@ def build_variant(text, slots, levels, rng):
             new = str(wd_new_value(s["value"], lvl))
         elif s["family"] == "xref":
             a, b = s["num"]
-            new = xref_new_target(s, lvl, rng, text)
+            new = xref_new_target(s, lvl, rng, universe or text)
         else:
             a, b = s["span"]
             new = s["new"]
