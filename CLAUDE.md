@@ -64,6 +64,7 @@ No hagas commit de `work/`. `results/` sí se puede subir si el usuario lo pide.
   Hay un test que lo vigila.
 - `data/contracts/`: contratos de CUAD (CC BY 4.0) con líneas cortas. Para añadir más:
   `tools/prep_cuad.py`.
+- `docs/ESTADO.md`: estado del proyecto (interrumpido), pruebas hechas y resultados.
 - `docs/PROTOCOLO.md`: hipótesis, diseño y criterios del experimento de lanzamiento.
   `docs/SIGUIENTE.md`: lo que falta, con prompts listos.
 - Tests: `python3 -m pytest -q`.

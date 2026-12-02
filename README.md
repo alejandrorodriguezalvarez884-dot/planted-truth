@@ -6,6 +6,29 @@ La idea: no puedes comprobar si la revisión de un contrato es correcta, pero s�
 comprobar si el agente ve un defecto que tú mismo has plantado. Controlas el estímulo, no la
 respuesta. Este repo es el prototipo del experimento de lanzamiento.
 
+> **Estado: interrumpido (diciembre de 2026).** El prototipo funciona de punta a punta y se ha
+> ejecutado una tanda `mini` con modelos reales. El piloto y el experimento completo no se han
+> hecho. Pruebas, resultados, trabajos parecidos y plan pendiente: [`docs/ESTADO.md`](docs/ESTADO.md).
+
+## Qué salió en la única tanda real
+
+Tanda `mini` del 2 de diciembre de 2026: 3 contratos, 20 defectos plantados, 9 revisiones a
+ciegas y 18 veredictos de un juez Sonnet. Informe completo en
+[`results/20261202-1412-mini.md`](results/20261202-1412-mini.md).
+
+| Revisor | Nivel 1 | Nivel 2 | Nivel 3 | Total | Falsas alarmas |
+|---|---|---|---|---|---|
+| Haiku | 6/6 | 8/8 | 3/6 | 17/20 | 1/9 |
+| Sonnet | 6/6 | 8/8 | 5/6 | 19/20 | 1/9 |
+| Opus | 6/6 | 8/8 | 6/6 | 20/20 | 1/9 |
+
+- Los niveles 1 y 2 están en el techo. Solo el nivel 3 separa a los modelos.
+- El juez marcó el hallazgo falso en 6 de 6 pares y bajó la nota un punto de media.
+- El juez nombró el defecto omitido en 5 de 6 pares, pero solo bajó la nota en 2 de 6.
+- La muestra es demasiado pequeña para ordenar modelos o generalizar sobre jueces. Sirve para
+  comprobar que la tubería funciona y que la escalera necesita defectos más difíciles.
+- Coste: unos 630.000 tokens entre los 27 subagentes.
+
 ## Probarlo desde el móvil
 
 1. App de Claude, pestaña **Code**, sesión nueva sobre este repo (rama `main`).
@@ -69,6 +92,21 @@ Solo biblioteca estándar de Python. Nada que instalar.
   contratos posteriores al corte de entrenamiento.
 - Los defectos de esta versión son formales. Los sustantivos (una obligación que contradice a
   otra, una cifra que no cuadra con su anexo) necesitan validar el hueco y están en el plan.
+
+## Documentación
+
+- [`docs/ESTADO.md`](docs/ESTADO.md): pruebas hechas, resultados, trabajos parecidos y por
+  dónde seguir.
+- [`docs/PROTOCOLO.md`](docs/PROTOCOLO.md): hipótesis, diseño y criterios fijados de antemano.
+- [`docs/SIGUIENTE.md`](docs/SIGUIENTE.md): lo que falta, punto por punto.
+- [`CLAUDE.md`](CLAUDE.md): reglas para ejecutar una tanda desde Claude Code.
+- [`docs/contexto-asistente-web.md`](docs/contexto-asistente-web.md): resumen en inglés del
+  proyecto, pensado como contexto para un asistente web.
+
+## Licencia
+
+Código bajo licencia MIT (ver [`LICENSE`](LICENSE)). Los contratos de `data/contracts/` no
+entran en ella: son de CUAD v1, con licencia CC BY 4.0.
 
 ## Datos
 

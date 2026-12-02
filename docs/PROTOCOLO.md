@@ -1,5 +1,9 @@
 # Protocolo del experimento de lanzamiento (v0.1)
 
+> Nota de diciembre de 2026: el proyecto quedó interrumpido tras la tanda `mini`. Este
+> protocolo no llegó a congelarse ni a ejecutarse. Lo que se probó está en `ESTADO.md`. El
+> punto 10 preveía mantener privada la biblioteca de defectos; al abrir el repo deja de serlo.
+
 Estado: borrador para congelar antes de la tanda completa. El piloto de este repo sirve para
 calibrar la escalera de niveles y los tamaños de muestra, no para sacar conclusiones.
 
